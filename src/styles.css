@@ -518,10 +518,28 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
   padding: 0 var(--space-page) var(--space-screen);
 }
 
-.pillars-grid {
-  display: grid;
+.pillars-inner {
   max-width: 1100px;
   margin-inline: auto;
+}
+
+/* One step down from the hero's 36px, at the same weight, so the page reads as
+   one voice. Not the --h2 role, which is 18px and sized for app sections. */
+.pillars-title {
+  max-width: 28ch;
+  margin: 0 auto var(--space-block);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  text-align: center;
+  text-wrap: balance;
+  color: var(--foreground);
+}
+
+.pillars-grid {
+  display: grid;
   gap: var(--space-group);
   grid-template-columns: 1fr;
 }
@@ -548,6 +566,8 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
   color: var(--text-muted);
 }
 
+/* An h3 in the outline, but kept on the --h2 look: --h3 is 16px, the same size as
+   this card's body text, which reads too weak here. */
 .pillar-title {
   margin: var(--space-related) 0 0;
   font: var(--h2);

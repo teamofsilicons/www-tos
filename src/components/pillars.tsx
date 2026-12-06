@@ -41,24 +41,30 @@ function ArrowRight() {
 
 export function Pillars() {
   return (
-    <section className="pillars" aria-label="What Team of Silicons builds">
-      <div className="pillars-grid">
-        {pillars.map((pillar) => (
-          <article className="pillar" key={pillar.title}>
-            <p className="pillar-label">{pillar.label}</p>
-            <h2 className="pillar-title">{pillar.title}</h2>
-            <p className="pillar-body">{pillar.body}</p>
-            <a
-              className="pillar-link"
-              href={pillar.href}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {pillar.linkLabel}
-              <ArrowRight />
-            </a>
-          </article>
-        ))}
+    <section className="pillars" aria-labelledby="pillars-title">
+      <div className="pillars-inner">
+        <h2 id="pillars-title" className="pillars-title">
+          Three layers, all open source.
+        </h2>
+
+        <div className="pillars-grid">
+          {pillars.map((pillar) => (
+            <article className="pillar" key={pillar.title}>
+              <p className="pillar-label">{pillar.label}</p>
+              <h3 className="pillar-title">{pillar.title}</h3>
+              <p className="pillar-body">{pillar.body}</p>
+              <a
+                className="pillar-link"
+                href={pillar.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {pillar.linkLabel}
+                <ArrowRight />
+              </a>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );
