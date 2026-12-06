@@ -1,17 +1,8 @@
 @import "tailwindcss";
 
-/* Allo: one face for every Silicon product. The full variable build, so the foundation's
-   roundness axis (--font-roundness, ROND 20) and automatic optical sizing both apply.
-   Declared here rather than importing allo-font/allo.css, which also pulls in the nine
-   static oblique faces (~727 kB) that nothing on the site uses. Add them back the moment
-   real italic copy lands. */
-@font-face {
-  font-family: "Allo";
-  src: url("allo-font/fonts/webfonts/AlloVariable.woff2") format("woff2");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
+/* Allo is loaded by next/font/local in src/app/layout.tsx, which exposes it as
+   --font-allo; the foundation reads `var(--font-allo, "Allo")`. Only the variable face is
+   loaded — allo-font also ships nine static obliques (~727 kB) nothing here uses. */
 
 /* Silicon UI design tokens. See src/foundation.css — vendored, not edited here. */
 @import "./foundation.css";

@@ -1,32 +1,37 @@
 # www-tos
 
-Marketing site for Team of Silicons, built with SolidJS + Vite + Tailwind CSS v4.
+Marketing site for Team of Silicons, built with Next.js (App Router) + React + Tailwind CSS v4.
 
-The site was cleared back to the nav on the `compact` branch and is being rebuilt on the
-Silicon UI foundation. Only the home page and a 404 exist right now.
+The site was cleared back to the nav and is being rebuilt on the Silicon UI foundation.
+Only the home page and a 404 exist right now.
 
-- `src/app.tsx` holds the router and the list of prerendered `routes`. A new page needs a route
-  there and a component in `src/pages/`.
-- `npm run build` does a client build, an SSR build of `src/entry-server.tsx`,
-  `scripts/prerender.js` to write static HTML for every route into `dist/`, then
-  `scripts/build-vercel.js` to write `.vercel/output` (Build Output API v3). The client
-  hydrates that markup, so components must render the same thing on the server and in the
-  browser: keep `window`/`document` access inside `onMount`.
-- Every route is static. There are no serverless functions.
+- `src/app/` is the App Router: `layout.tsx` (html shell, fonts, metadata, the nav),
+  `page.tsx` (home), `not-found.tsx` (404). A new page is a folder with a `page.tsx`.
+- Components live in `src/components/`. `@/*` maps to `src/*`.
+- Metadata comes from the App Router `metadata` export, not a component. `metadataBase` is
+  set in the layout, so `alternates.canonical` and OG urls can be relative.
+- `npm run build` is `next build`; both routes are static. `npm run dev` serves on :3000.
+- Deployed on Vercel, which detects Next.js on its own. `next.config.ts` only sets the
+  no-store header for `public/sw.js`, a one-time cleanup worker.
+- `next lint` was removed in Next 16 and no ESLint is configured, so there is no lint script.
+
+This was a SolidJS + Vite site until the Next.js migration; anything on an older branch
+(`hero-carbon-silicon`, `main`) is still Solid. Git history has the Solid versions of the
+nav, hero and the products and writings pages.
 
 ## Design foundation
 
 - `src/foundation.css` is the Silicon UI token layer, vendored verbatim from
   <https://ui.teamofsilicons.com/r/silicon-foundation.json>. Do not edit it by hand; the
-  header in the file has the refresh command. Upstream is React + CSS modules, so only the
-  tokens are used here.
+  header in the file has the refresh command.
 - It defines colour roles (light and dark), the text roles (`--display`, `--h1` … `--hint`)
   as `font` shorthands, space/radius/control scales, squircle corners, motion and focus.
   It is **compact by default**; `data-density="comfortable"` on an element steps it up.
-- Type comes from Allo (`allo-font`), the variable build, so the foundation's roundness axis
-  (`--font-roundness`, ROND 20) and automatic optical sizing both apply. `src/styles.css`
-  declares the one variable face rather than importing `allo-font/allo.css`, which would also
-  pull in nine unused static obliques (~727 kB).
+- Silicon UI is a React + shadcn library, so its actual components are now installable:
+  `npx shadcn@latest add @silicon-ui/<id>`. Prefer them over hand-rolled UI.
+- Type is Allo, loaded by `next/font/local` in the layout and exposed as `--font-allo`,
+  which is exactly what the foundation reads (`var(--font-allo, "Allo")`). Only the variable
+  face is loaded; `allo-font` also ships nine static obliques (~727 kB) nothing here uses.
 - `src/styles.css` maps **only colour roles** into Tailwind's theme, because Tailwind's colour
   namespace (`--color-*`) is the one the foundation does not use. The foundation's `--text-*`,
   `--radius-*`, `--shadow-*`, `--ease-*` and `--font-*` tokens collide with Tailwind's own
@@ -35,3 +40,38 @@ Silicon UI foundation. Only the home page and a 404 exist right now.
   self-referencing custom properties that only resolve by import order — don't reintroduce that.
 - Use the role classes and tokens rather than raw hex or Tailwind's default scales, so the
   dark theme and the density and corner switches keep working.
+- The nav's own CSS predates the foundation and still uses `--ink` (mapped to `--primary`,
+  the same #181818) and Tailwind defaults in places. It is kept as designed on purpose.
+
+## Design review with Scootch
+
+[Scootch](https://www.scootch.dev/) is wired in as a dev-only inspector: click an element in
+`npm run dev` to inspect or adjust it, and leave notes pinned to elements. Notes are saved to
+`.notes/notes.json` by `src/app/api/notes/route.ts` (dev only; it answers 404 in production)
+and are gitignored.
+
+**When the user says `sc`:** read `.notes/notes.json`, act on every open note, then mark each
+one resolved with a one-line reply.
+
+Scootch is loaded through `src/components/dev-inspector.tsx`, not imported directly in the
+layout. Its README says a production build excludes it, but a static import measurably added
+~249 kB to the home page's production JS, so the import is gated on `NODE_ENV`. Read the
+comment in that file before changing it, and re-measure if you do.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

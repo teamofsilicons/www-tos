@@ -6,15 +6,15 @@
  */
 export function Hero() {
   return (
-    <section class="hero">
-      <h1 class="hero-headline">Open Infra for persistent agents</h1>
+    <section className="hero">
+      <h1 className="hero-headline">Open Infra for persistent agents</h1>
 
-      <p class="hero-subhead">
+      <p className="hero-subhead">
         Open-source runtime, model routing, and tools so agents can have accounts, memory, and
         real collaboration surfaces.
       </p>
 
-      <a class="hero-cta" href="https://accounts.teamofsilicons.com">
+      <a className="hero-cta" href="https://accounts.teamofsilicons.com">
         Create an account
       </a>
     </section>
