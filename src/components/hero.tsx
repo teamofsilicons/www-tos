@@ -7,7 +7,7 @@
 export function Hero() {
   return (
     <section className="hero">
-      <h1 className="hero-headline">Open Infra for persistent agents</h1>
+      <h1 className="hero-headline">Open Infra for Persistent Agents</h1>
 
       <p className="hero-subhead">
         Open-source runtime, model routing, and tools so agents can have accounts, memory, and

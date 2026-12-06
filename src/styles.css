@@ -450,9 +450,11 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
    solid, so the top padding carries its height to keep the block optically
    centred rather than sitting under it.
 
-   The headline uses the raw type scale (--text-3xl … --text-5xl) rather than the
-   --display role: compact --display is 28px, sized for app headings, not a
-   marketing hero. Weight, leading and tracking still come from the foundation. */
+   The headline sits on --text-3xl at every width rather than the --display role,
+   which is 28px in compact and sized for app headings. It was a fluid
+   clamp(--text-3xl, 6vw, --text-5xl) until a design pass set it flat; that only
+   changed wide screens, since --text-3xl was already the clamp's floor. Weight,
+   leading and tracking come from the foundation. */
 
 .hero {
   --nav-offset: 56px;
@@ -472,8 +474,8 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
   max-width: 24ch;
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(var(--text-3xl), 6vw, var(--text-5xl));
-  font-weight: var(--weight-title);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-medium);
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
   text-wrap: balance;
@@ -483,7 +485,7 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
 .hero-subhead {
   max-width: 58ch;
   margin: 0;
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
   line-height: var(--leading-read);
   letter-spacing: var(--body-tracking);
   text-wrap: pretty;
