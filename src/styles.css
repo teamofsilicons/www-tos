@@ -453,3 +453,65 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
   .nav-chevron { transition-duration: 1ms; }
 }
 
+
+/* ─── Hero ──────────────────────────────────────────────────────────────
+   Centred, type-led, on the foundation's own surface. The nav is fixed and
+   solid, so the top padding carries its height to keep the block optically
+   centred rather than sitting under it.
+
+   The headline uses the raw type scale (--text-3xl … --text-5xl) rather than the
+   --display role: compact --display is 28px, sized for app headings, not a
+   marketing hero. Weight, leading and tracking still come from the foundation. */
+
+.hero {
+  --nav-offset: 56px;
+  display: flex;
+  min-height: 80svh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-block);
+  padding:
+    calc(var(--nav-offset) + var(--space-screen)) var(--space-page)
+    var(--space-screen);
+  text-align: center;
+}
+
+.hero-headline {
+  max-width: 24ch;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(var(--text-3xl), 6vw, var(--text-5xl));
+  font-weight: var(--weight-title);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+  color: var(--foreground);
+}
+
+.hero-subhead {
+  max-width: 58ch;
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-read);
+  letter-spacing: var(--body-tracking);
+  text-wrap: pretty;
+  color: var(--text-secondary);
+}
+
+/* A filled primary action: near-black ink, not the accent, per the foundation. */
+.hero-cta {
+  display: inline-flex;
+  height: var(--control-height-lg);
+  align-items: center;
+  padding-inline: var(--space-block);
+  border-radius: var(--radius-control);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: var(--label);
+  letter-spacing: var(--label-tracking);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.hero-cta:hover { background: var(--primary-hover); }
+.hero-cta:active { background: var(--primary-pressed); }
