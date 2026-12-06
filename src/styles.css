@@ -494,9 +494,16 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
   height: 100svh;
 }
 
+/* Nudged down so the agents clear the copy. This is a transform rather than an
+   object-position offset: the wall is 2:1 and most screens are narrower than
+   that, so `cover` crops it horizontally and leaves the full height visible,
+   which makes the vertical half of object-position inert on those screens. The
+   shift exposes a strip at the top, invisible because the wall's own edge and
+   the hero behind it are both black. */
 .hero-bg-image {
   object-fit: cover;
   object-position: center;
+  transform: translateY(6%);
 }
 
 /* The copy sits on the shared page frame, so its left edge lines up with the
