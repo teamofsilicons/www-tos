@@ -508,3 +508,73 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
 }
 .hero-cta:hover { background: var(--primary-hover); }
 .hero-cta:active { background: var(--primary-pressed); }
+
+/* ─── Pillars ───────────────────────────────────────────────────────────
+   Three cards under the hero: runtime, model routing, tools. Every colour,
+   space, radius and motion value is a foundation token, so the dark theme and
+   the density and corner switches carry through. */
+
+.pillars {
+  padding: 0 var(--space-page) var(--space-screen);
+}
+
+.pillars-grid {
+  display: grid;
+  max-width: 1100px;
+  margin-inline: auto;
+  gap: var(--space-group);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 768px) {
+  .pillars-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+.pillar {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-container);
+  background: var(--surface);
+  box-shadow: var(--shadow-resting);
+  transition: box-shadow var(--duration-standard) var(--ease-standard);
+}
+.pillar:hover { box-shadow: var(--shadow-raised); }
+
+.pillar-label {
+  margin: 0;
+  font: var(--caption);
+  letter-spacing: var(--caption-tracking);
+  color: var(--text-muted);
+}
+
+.pillar-title {
+  margin: var(--space-related) 0 0;
+  font: var(--h2);
+  letter-spacing: var(--h2-tracking);
+  color: var(--foreground);
+}
+
+.pillar-body {
+  margin: var(--space-related) 0 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-read);
+  letter-spacing: var(--body-tracking);
+  text-wrap: pretty;
+  color: var(--text-secondary);
+}
+
+/* Pushed to the card's foot so the links line up across cards of unequal text. */
+.pillar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: var(--space-inset);
+  font: var(--label);
+  letter-spacing: var(--label-tracking);
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+.pillar-link:hover { text-decoration: underline; }
+.pillar-arrow { flex-shrink: 0; }
