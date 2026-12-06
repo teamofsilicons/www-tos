@@ -25,3 +25,6 @@ npm-debug.log*
 
 # scootch design notes (local only)
 .notes/
+
+# Silicon interpreter state (sign-in sessions and tokens): never commit
+.silicon/

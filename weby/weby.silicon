@@ -1,0 +1,26 @@
+# Weby: answers questions about the Team of Silicons ecosystem for visitors to teamofsilicons.com.
+#
+# Visitors can't DM a Silicon directly (DM lets only its custodian, the custodian's other Silicons
+# and its allow-list reach it), so the site's server signs in as the relay Silicon si:weby-desk and
+# sends each question here, its first line a [visitor v-<id>] tag made from an anonymous id the
+# visitor's browser chose. Each visitor gets their own session of the isi (desk.py), so
+# conversations never mix, and Weby answers with a reply to the visitor's message, which is how the
+# site routes the answer back.
+
+from desk.py import visitor
+
+id    = "si:weby"
+token = ! cat ~/.silicon/weby/stk     # its STK, kept on the machine that runs it (mode 600)
+apps  = [dm]
+
+models:
+    default = [claude/sonnet/latest/medium, gpt/sol, gemini/hydrogen]
+
+isi weby:
+    dna = [prompts/weby.md, knowledge/ecosystem.md]
+
+on ting.dm.new:
+    send(isi.weby, ting, session=visitor(ting))
+
+on failed:
+    log(f"{event.what}: {event.error}")

@@ -468,48 +468,86 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
   --nav-offset: 56px;
   position: relative;
   isolation: isolate;
+  overflow: hidden;
   display: flex;
-  min-height: 1000vh;
+  height: 100vh;
+  height: 100svh;
   flex-direction: column;
-  gap: var(--space-screen);
+  gap: var(--space-stage);
   padding:
     calc(var(--nav-offset) + var(--space-screen)) 0 var(--space-screen);
   background: #000;
 }
+@media (min-width: 1024px) {
+  .hero { padding-bottom: calc(var(--space-screen) + var(--space-page) + var(--space-block)); }
+}
 
-/* The wall, as the hero's background. The layer spans the whole 1000vh and the
-   pin inside it holds exactly one viewport of image, so the wall stays put while
-   the hero scrolls past. background-size: cover would instead stretch a 2:1 image
-   over 1000vh and show a handful of magnified dots. A negative z-index keeps it
-   under the copy while isolation on .hero stops it escaping behind the page. */
-.hero-bg {
+/* The wall, in the space the copy leaves: the box between the copy and the
+   hero's bottom padding, on the page frame. It is a size container, so the image
+   can be sized against both of its dimensions with cq units.
+
+   Each crop of the wall (hero.tsx switches them at 768px and 1024px) has its
+   agents at a different place, measured from the PNGs as the glow's extent:
+
+     crop      size        agents x     agents y
+     mobile    1080x1350   59..1004     237..1133
+     tablet    2048x1536   302..1725    242..1347
+     desktop   2880x1440   365..2555    400..1041
+
+   From those, as ratios of the image's width:
+     --wall-scale  image width / agents width
+     --wall-fit    image width / agents height
+     --wall-pull   agents' left edge / image width
+     --wall-below  dark margin under the agents / image width
+
+   The image takes the largest width at which the agents fit the box both ways
+   (--w), so the agents span the frame when the box is wide enough and shrink to
+   its height when it is not. They are centred across the box, which when they
+   span it puts their outer edges on the nav's and the copy's gutters, and their
+   feet sit on the box's bottom edge. The image's own dark margins run outside
+   the box, cropped by the hero's overflow, and fade out at its edges so a
+   narrower image does not show a seam against the hero's black. */
+.hero-art {
+  --wall-scale: 1.1429;
+  --wall-fit: 1.2054;
+  --wall-pull: 0.05463;
+  --wall-below: 0.20093;
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+  container-type: size;
+}
+@media (min-width: 768px) {
+  .hero-art { --wall-scale: 1.4392; --wall-fit: 1.8534; --wall-pull: 0.14746; --wall-below: 0.09229; }
+}
+@media (min-width: 1024px) {
+  .hero-art { --wall-scale: 1.3151; --wall-fit: 4.4930; --wall-pull: 0.12674; --wall-below: 0.13854; }
+}
+
+.hero-art-image {
+  --w: min(100cqw * var(--wall-scale), 100cqh * var(--wall-fit));
   position: absolute;
-  z-index: -1;
-  inset: 0;
-}
-
-.hero-bg-pin {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-}
-
-/* Nudged down so the agents clear the copy. This is a transform rather than an
-   object-position offset: the wall is 2:1 and most screens are narrower than
-   that, so `cover` crops it horizontally and leaves the full height visible,
-   which makes the vertical half of object-position inert on those screens. The
-   shift exposes a strip at the top, invisible because the wall's own edge and
-   the hero behind it are both black. */
-.hero-bg-image {
-  object-fit: cover;
-  object-position: center;
-  transform: translateY(6%);
+  left: calc(var(--page-gutter) + (100cqw - var(--w) / var(--wall-scale)) / 2 - var(--w) * var(--wall-pull));
+  bottom: calc(var(--w) * var(--wall-below) * -1);
+  width: var(--w);
+  max-width: none;
+  height: auto;
+  mask-image:
+    linear-gradient(to right, transparent, #000 5%, #000 95%, transparent),
+    linear-gradient(to bottom, transparent, #000 15%);
+  mask-composite: intersect;
 }
 
 /* The copy sits on the shared page frame, so its left edge lines up with the
    nav above and the cards below. It reads over the wall, so its colours come from
    the foundation's over-media roles rather than the page's ink on paper. */
 .hero-copy {
+  position: relative;
+  z-index: 1;
   display: flex;
   width: 100%;
   max-width: var(--page-max);
@@ -517,7 +555,7 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
   padding-inline: var(--page-gutter);
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-block);
+  gap: var(--space-inset);
   text-align: left;
 }
 
@@ -551,25 +589,383 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
   display: inline-flex;
   height: var(--control-height-lg);
   align-items: center;
-  padding-inline: var(--space-block);
+  gap: var(--space-related);
+  padding-inline: var(--space-inset);
   border-radius: var(--radius-control);
   background: var(--on-media);
   color: #111111;
   font: var(--label);
   letter-spacing: var(--label-tracking);
   text-decoration: none;
+  cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 .hero-cta:hover { background: rgb(255 255 255 / 0.88); }
 .hero-cta:active { background: rgb(255 255 255 / 0.74); }
+
+/* The headline and subhead read as one statement, 16px apart (.hero-copy's
+   gap); the actions are the next step, so they stand 32px off. */
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-section);
+  margin-top: calc(var(--space-page) - var(--space-inset));
+}
+
+/* The second action, outlined on the wall: no fill, white ink, a hairline of
+   white. Same height, padding and type as the first so the pair reads as one. */
+.hero-cta-secondary {
+  border: 1px solid rgb(255 255 255 / 0.32);
+  background: transparent;
+  color: var(--on-media);
+}
+.hero-cta-secondary:hover { background: rgb(255 255 255 / 0.1); }
+.hero-cta-secondary:active { background: rgb(255 255 255 / 0.16); }
+
+/* ─── Weby ──────────────────────────────────────────────────────────────
+   "hero-b": the section weby.tsx mounts between the hero and the cards when the
+   hero's "Learn more from Weby" is pressed. One screen tall on the page's own
+   paper, a centred column of the cube, its bubbles and an input; no chat window
+   around them. Motion uses the foundation's easing and stops for reduced motion. */
+
+/* The stage hangs from the top rather than centring vertically, so the cube
+   stays where it landed while the conversation grows beside it. */
+.weby {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  align-items: flex-start;
+  justify-content: center;
+  padding:
+    calc(56px + 18vh) var(--page-gutter) var(--space-stage);
+  overflow: hidden;
+  background: var(--background);
+  scroll-margin-top: 0;
+}
+
+/* The chat on the left and the cube on the right, the pair centred on the page.
+   Both hang from the top of the row, so the conversation grows downward beside
+   a cube that stays put. On narrow screens the cube sits above the chat. */
+.weby-stage {
+  display: grid;
+  width: 100%;
+  max-width: 760px;
+  grid-template-areas: "device" "chat";
+  justify-items: center;
+  align-items: start;
+  gap: var(--space-block);
+}
+@media (min-width: 768px) {
+  .weby-stage {
+    grid-template-areas: "chat device";
+    grid-template-columns: minmax(0, 460px) auto;
+    justify-content: center;
+    justify-items: stretch;
+    column-gap: var(--space-stage);
+  }
+}
+
+.weby-chat {
+  grid-area: chat;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: var(--space-inset);
+}
+
+/* The cube (the live 3D one, components/cube). Hidden until the drop starts, so
+   nothing shows while the page scrolls down to it; then the whole canvas falls
+   from above the screen. The cube draws its own floor shadow and keeps it off
+   until it lands (weby.tsx). Its canvas has room above the cube, so it is
+   pulled up to line the cube's top up with the first bubble. */
+.weby-device {
+  grid-area: device;
+  width: 240px;
+  max-width: 100%;
+  margin-top: calc(var(--space-page) * -1);
+  opacity: 0;
+}
+
+.weby:not([data-stage="waiting"]) .weby-device {
+  animation: weby-drop 1000ms linear both;
+}
+
+/* Falls from above the screen, lands at 55%, and settles with two small bounces. */
+@keyframes weby-drop {
+  0% { opacity: 1; transform: translateY(-110vh) rotate(-6deg); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  55% { transform: translateY(0) rotate(0); animation-timing-function: cubic-bezier(0, .55, .45, 1); }
+  70% { transform: translateY(-22px); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  82% { transform: translateY(0); animation-timing-function: cubic-bezier(0, .55, .45, 1); }
+  91% { transform: translateY(-6px); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Compact, phone-sized bubbles like a messages app: tight padding, short line
+   height, 12px between bubbles, a 40px input. */
+/* The conversation: Weby's bubbles on the left in the muted fill, the
+   visitor's on the right in ink. Just bubbles, on the page.
+   It is a frame of fixed maximum height that scrolls: weby.tsx keeps it on the
+   newest message, and once older ones are out of view above, the top edge fades
+   and blurs them out (data-scrolled), so you can scroll up for them. */
+.weby-thread {
+  display: flex;
+  width: 100%;
+  max-height: min(360px, 45svh);
+  flex-direction: column;
+  gap: var(--space-group);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.weby-thread::-webkit-scrollbar { display: none; }
+.weby-thread:empty { display: none; }
+.weby-thread[data-scrolled] {
+  mask-image: linear-gradient(to bottom, transparent, #000 64px);
+}
+/* A blur over the top of the frame, strongest at the edge: it stays put while
+   the thread scrolls under it, and takes no room (the negative margin cancels
+   its height and the gap after it). */
+.weby-thread[data-scrolled]::before {
+  content: "";
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  flex: none;
+  height: 48px;
+  margin-bottom: calc(-48px - var(--space-group));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  mask-image: linear-gradient(to bottom, #000, transparent);
+  pointer-events: none;
+}
+
+.weby-bubble {
+  max-width: 75%;
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 18px;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  letter-spacing: var(--body-tracking);
+  text-wrap: pretty;
+  animation: weby-pop var(--duration-considered) var(--ease-enter) both;
+}
+
+.weby-bubble-weby {
+  align-self: flex-start;
+  border-bottom-left-radius: 5px;
+  background: var(--surface-muted);
+  color: var(--foreground);
+}
+
+.weby-bubble-you {
+  align-self: flex-end;
+  border-bottom-right-radius: 5px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+@keyframes weby-pop {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+}
+
+/* The input: a pill with the send button inside it. */
+.weby-ask {
+  position: relative;
+  width: 100%;
+  animation: weby-pop var(--duration-considered) var(--ease-enter) both;
+}
+.weby-ask[hidden] { display: none; }
+
+/* A textarea that wraps and grows with what you type: one line is 40px, a pill;
+   longer questions grow it up to five lines (then it scrolls), with the send
+   button kept at the bottom right. weby.tsx sets --weby-input-h to fit the text. */
+.weby-input {
+  display: block;
+  width: 100%;
+  height: var(--weby-input-h, 40px);
+  max-height: 120px;
+  padding: 9px 44px 9px var(--space-inset);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-sm);
+  line-height: 20px;
+  resize: none;
+  overflow-y: auto;
+  scrollbar-width: none;
+  outline: none;
+  transition: border-color var(--duration-standard) var(--ease-standard);
+}
+.weby-input::-webkit-scrollbar { display: none; }
+.weby-input::placeholder { color: var(--text-muted); }
+.weby-input:focus { border-color: var(--border-strong); }
+
+/* iOS Safari zooms the page into any text field whose text is under 16px when
+   it is tapped. So on iOS the input is laid out 8/7 larger with 16px text and
+   scaled back down to 87.5%: it looks and measures exactly like the 14px field
+   above, while Safari sees 16px and leaves the page alone. The negative bottom
+   margin takes back the eighth of its height the scaling leaves empty.
+   (-webkit-touch-callout is supported only by WebKit on iOS.) */
+@supports (-webkit-touch-callout: none) {
+  .weby-input {
+    width: calc(100% / 0.875);
+    height: calc(var(--weby-input-h, 40px) / 0.875);
+    max-height: calc(120px / 0.875);
+    margin: 0 -14.2857% calc(min(var(--weby-input-h, 40px), 120px) * (1 - 1 / 0.875)) 0;
+    padding: calc(9px / 0.875) calc(44px / 0.875) calc(9px / 0.875) calc(var(--space-inset) / 0.875);
+    border-width: calc(1px / 0.875);
+    border-radius: calc(20px / 0.875);
+    font-size: 16px;
+    line-height: calc(20px / 0.875);
+    transform: scale(0.875);
+    transform-origin: 0 0;
+  }
+}
+
+.weby-send {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  cursor: pointer;
+  transition: opacity var(--duration-standard) var(--ease-standard);
+}
+.weby-send:disabled { cursor: default; opacity: 0.25; }
+
+/* The "wall" look (the default): a black section like the hero, with Hoot drawn
+   in LEDs straight on it (led-wall.tsx), no cube around him. The chat is centred
+   on the page and Hoot stands to its left, by his own messages, his feet on the
+   input's baseline.
+   Hoot lights up as the section comes into view instead of falling. */
+/* The chat is anchored low, its input a fixed distance above the section's foot,
+   so it stays put while the thread grows upward and older messages scroll. */
+.weby[data-look="wall"] {
+  align-items: flex-end;
+  padding-top: calc(56px + var(--space-stage));
+  padding-bottom: clamp(var(--space-stage), 20vh, 200px);
+  background: #000;
+}
+
+/* Hoot and the chat side by side, centred on the page as one group.
+   Bottom-aligned, so Hoot's box ends where the input does; .weby-wall then sinks
+   by the dark rows under his feet. */
+.weby[data-look="wall"] .weby-stage {
+  max-width: var(--page-max);
+  grid-template-areas: "hoot chat";
+  grid-template-columns: auto minmax(0, 440px);
+  justify-content: center;
+  justify-items: stretch;
+  align-items: end;
+  column-gap: var(--space-stage);
+}
+
+/* The owl fills only the middle of his canvas, from 30% to 70% across (the LED
+   area is its middle 80%, and he is columns 8 to 24 of 32); the rest is his
+   glow fading out. The canvas spills 30% of its width past his column on both
+   sides, so the column is exactly the owl: the group centres on what you see,
+   and the column gap is the gap between the owl and the chat. */
+.weby-hoot {
+  grid-area: hoot;
+  justify-self: start;
+  width: 260px;
+  margin-inline: calc(-0.3 * 260px);
+}
+
+.weby-wall {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  /* Hoot's feet are 22.9% of the canvas up from its bottom (measured from the
+     rendered panel: the LED area is the middle 80%, and he stands on row 26 of
+     32). A margin percentage is of the width, and the canvas is square, so this
+     puts his feet on the input's bottom edge at any size. */
+  margin-bottom: -22.9%;
+  opacity: 0;
+  transition: opacity var(--duration-expressive) var(--ease-standard);
+  /* The panel's grid of unlit dots is square; fade it out toward the edges so it
+     melts into the black rather than ending on a hard line. */
+  mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+}
+.weby:not([data-stage="waiting"]) .weby-wall { opacity: 1; }
+
+.weby[data-look="wall"] .weby-bubble-weby {
+  background: rgb(255 255 255 / 0.1);
+  color: var(--on-media);
+}
+.weby[data-look="wall"] .weby-bubble-you {
+  background: var(--on-media);
+  color: #111111;
+}
+.weby[data-look="wall"] .weby-input {
+  border-color: rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: none;
+  color: var(--on-media);
+}
+.weby[data-look="wall"] .weby-input::placeholder { color: rgb(255 255 255 / 0.5); }
+.weby[data-look="wall"] .weby-input:focus { border-color: rgb(255 255 255 / 0.32); }
+.weby[data-look="wall"] .weby-send { background: var(--on-media); color: #111111; }
+
+/* Phones: the thread takes the full width, and Hoot stands at the bottom left on
+   the input's baseline. */
+@media (max-width: 767px) {
+  .weby[data-look="wall"] { padding-inline: var(--space-group); }
+  /* The thread spans the full width; Hoot stands at the bottom left, under his
+     own messages like a sender's avatar, with the input to his right. */
+  .weby[data-look="wall"] .weby-stage {
+    grid-template-areas: "thread thread" "hoot ask";
+    grid-template-columns: 48px minmax(0, 1fr);
+    column-gap: var(--space-related);
+    /* Room for the sign over his head (the thinking dots, the envelope), which
+       rises about 35px above the input, to clear the last bubble. */
+    row-gap: calc(var(--space-page) + var(--space-inset));
+  }
+  .weby[data-look="wall"] .weby-chat { display: contents; }
+  .weby[data-look="wall"] .weby-thread { grid-area: thread; }
+  .weby[data-look="wall"] .weby-ask { grid-area: ask; }
+  /* The owl is only the middle of his canvas (the rest is his glow fading out),
+     so his column is about the owl's width and the canvas spills past it: left,
+     so the owl itself starts on the page's 12px edge (.weby clips the spill),
+     and right, behind the column gap. The negative top margin keeps him from
+     making the input's row taller: his box takes only the input's 40px. */
+  .weby-hoot {
+    justify-self: start;
+    width: 120px;
+    margin-top: calc(40px - 120px * 0.771);
+    margin-right: 0;
+    margin-left: -40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weby:not([data-stage="waiting"]) .weby-device {
+    animation: weby-fade var(--duration-considered) linear both;
+  }
+  .weby-wall { transition: none; }
+  .weby-bubble, .weby-ask { animation: none; }
+}
+@keyframes weby-fade { to { opacity: 1; } }
 
 /* ─── Pillars ───────────────────────────────────────────────────────────
    Three cards under the hero: runtime, model routing, tools. Every colour,
    space, radius and motion value is a foundation token, so the dark theme and
    the density and corner switches carry through. */
 
+/* Its own space on both sides: it used to lean on the hero's bottom padding,
+   which now sits inside the hero's black and leaves the heading against its edge. */
 .pillars {
-  padding: 0 0 var(--space-screen);
+  padding-block: var(--space-screen);
 }
 
 .pillars-inner {
@@ -578,41 +974,63 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
   padding-inline: var(--page-gutter);
 }
 
-/* One step down from the hero's 36px, at the same weight, so the page reads as
-   one voice. Not the --h2 role, which is 18px and sized for app sections. */
+/* Two steps down from the hero's 36px, at the same weight, so the page reads as
+   one voice. Not the --h2 role, which is 18px and sized for app sections.
+   Left-aligned on the frame, with a second line below at the same size in the
+   muted ink, 4px under it so the two read as one statement; the cards stand
+   48px off as the next block. It stays inside the h2 so the heading and its gloss are announced
+   as one statement. */
 .pillars-title {
-  max-width: 28ch;
-  margin: 0 auto var(--space-block);
+  max-width: 36ch;
+  margin: 0 0 calc(var(--space-page) + var(--space-section));
   font-family: var(--font-display);
-  font-size: var(--text-2xl);
+  font-size: var(--text-xl);
   font-weight: var(--weight-medium);
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
-  text-align: center;
-  text-wrap: balance;
+  text-align: left;
+  text-wrap: pretty;
   color: var(--foreground);
 }
 
+.pillars-title-secondary {
+  display: block;
+  margin-top: var(--space-tight);
+  color: var(--text-muted);
+}
+
+/* Three columns on the page itself rather than three boxes: no fill, border,
+   radius, shadow or rule. The text starts flush with the frame so its left
+   edge lines up with the heading above. Stacked on narrow screens. */
 .pillars-grid {
   display: grid;
-  gap: var(--space-group);
+  gap: var(--space-block);
   grid-template-columns: 1fr;
 }
 @media (min-width: 768px) {
-  .pillars-grid { grid-template-columns: repeat(3, 1fr); }
+  .pillars-grid {
+    column-gap: var(--space-page);
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 .pillar {
   display: flex;
   flex-direction: column;
-  padding: var(--space-inset);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-container);
-  background: var(--surface);
-  box-shadow: var(--shadow-resting);
-  transition: box-shadow var(--duration-standard) var(--ease-standard);
 }
-.pillar:hover { box-shadow: var(--shadow-raised); }
+
+/* The column's image: abstract light on black, cropped to 4:3 from the square
+   originals so the three sit on one line whatever each subject's shape. */
+.pillar-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  margin-bottom: var(--space-inset);
+  border-radius: var(--radius-container);
+  background: #000;
+}
 
 .pillar-label {
   margin: 0;
@@ -632,24 +1050,10 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
 
 .pillar-body {
   margin: var(--space-related) 0 0;
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   line-height: var(--leading-read);
   letter-spacing: var(--body-tracking);
   text-wrap: pretty;
   color: var(--text-secondary);
 }
 
-/* Pushed to the card's foot so the links line up across cards of unequal text. */
-.pillar-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: auto;
-  padding-top: var(--space-inset);
-  font: var(--label);
-  letter-spacing: var(--label-tracking);
-  color: var(--accent-ink);
-  text-decoration: none;
-}
-.pillar-link:hover { text-decoration: underline; }
-.pillar-arrow { flex-shrink: 0; }
