@@ -6,11 +6,13 @@ const navLinks = [
   { href: "/writings", label: "Writings" },
 ];
 
+/* A pill group: the shell is a control-height box on the page, its items one step smaller.
+   Heights, radii, borders and shadows all read foundation tokens. */
 const pillShellClass =
-  "inline-flex items-center h-9 rounded-lg border border-neutral-200 bg-white/70 p-1 shadow-md backdrop-blur-md";
+  "inline-flex items-center h-9 rounded-container border border-border bg-surface/70 p-1 shadow-raised backdrop-blur-md";
 
 const pillLinkClass =
-  "relative z-10 inline-flex items-center h-7 rounded py-1 px-2 text-sm transition-colors focus-visible:ring-4 focus-visible:ring-blue-200 focus:text-foreground hover:text-foreground";
+  "relative z-10 inline-flex items-center h-7 rounded-control px-2 text-label transition-colors";
 
 export function Nav() {
   const location = useLocation();
@@ -73,14 +75,14 @@ export function Nav() {
             }}
           >
             <div
-              class="absolute left-0 -z-10 h-7 rounded bg-[#EDE8E0] will-change-[transform,width]"
+              class="absolute left-0 -z-10 h-7 rounded-control bg-surface-muted will-change-[transform,width]"
               style={{
                 width: `${indicator().width}px`,
                 transform: `translateX(${indicator().left}px)`,
                 opacity: indicator().opacity,
                 "transition-property": "width, transform, opacity",
-                "transition-duration": animate() ? "200ms" : "0ms",
-                "transition-timing-function": "ease",
+                "transition-duration": animate() ? "var(--duration-standard)" : "0ms",
+                "transition-timing-function": "var(--ease-standard)",
               }}
             />
             <For each={navLinks}>
@@ -101,7 +103,9 @@ export function Nav() {
                     positionIndicator(activeHref(), true);
                   }}
                   onClick={() => queueMicrotask(() => positionIndicator(activeHref(), true))}
-                  class={`${pillLinkClass} ${isHighlighted(link.href) ? "text-foreground" : "text-neutral-600"}`}
+                  class={`${pillLinkClass} ${
+                    isHighlighted(link.href) ? "text-foreground" : "text-text-secondary"
+                  }`}
                   activeClass=""
                   inactiveClass=""
                 >
@@ -114,7 +118,7 @@ export function Nav() {
           <div class={pillShellClass}>
             <a
               href="mailto:hello@teamofsilicons.com"
-              class={`${pillLinkClass} text-foreground hover:bg-[#1F5CB1] hover:text-white`}
+              class={`${pillLinkClass} text-foreground hover:bg-primary hover:text-primary-foreground`}
             >
               Book a call
             </a>

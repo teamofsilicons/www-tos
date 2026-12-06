@@ -1,16 +1,15 @@
 import { A } from "@solidjs/router";
-import { PageHeader } from "~/components/page-header";
 import { Seo } from "~/components/seo";
 
 export function NotFoundPage() {
   return (
-    <main class="min-h-[70vh]">
+    <main class="flex min-h-svh flex-col items-center justify-center gap-4 px-4">
       <Seo title="Not found" description="This page does not exist." robots="noindex" />
-      <PageHeader eyebrow="404" title="This page went missing.">
-        <A href="/" class="button secondary w-fit">
-          Back home
-        </A>
-      </PageHeader>
+      <p class="text-caption text-text-muted">404</p>
+      <h1 class="text-h1">This page went missing.</h1>
+      <A href="/" class="text-label text-accent hover:underline">
+        Back home
+      </A>
     </main>
   );
 }
