@@ -14,8 +14,11 @@ import dynamic from "next/dynamic";
  * in a dead branch so the production build drops it. Re-measure if this is ever changed:
  *   grep -l scootch .next/static/chunks/*.js
  */
+/** Turned off for now. Set back to true to bring the inspector back in `npm run dev`. */
+const ENABLED = false;
+
 const Scootch =
-  process.env.NODE_ENV === "development"
+  ENABLED && process.env.NODE_ENV === "development"
     ? dynamic(() => import("scootch"), { ssr: false })
     : null;
 
