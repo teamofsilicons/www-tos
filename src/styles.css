@@ -81,6 +81,20 @@ p { line-height: var(--leading-read); }
   color: var(--foreground);
 }
 
+/* ─── Page frame ────────────────────────────────────────────────────────
+   One container geometry for the nav, the hero copy and the cards, so their
+   left edges line up at every width. The numbers are the nav's own, since the
+   nav's design is fixed: it keeps exactly the max-width and gutters it had.
+   Everything that should sit on that column uses these three declarations
+   rather than its own, so the two grids cannot drift apart again. */
+
+:root {
+  --page-max: 1400px;
+  --page-gutter: 20px;
+}
+@media (min-width: 768px) { :root { --page-gutter: 40px; } }
+@media (min-width: 1024px) { :root { --page-gutter: 60px; } }
+
 /* ─── Role classes ──────────────────────────────────────────────────────
    The foundation's non-colour scales, as plain classes. Each reads its token at
    runtime, so the dark theme, data-density="comfortable" and data-corners all
@@ -134,15 +148,9 @@ p { line-height: var(--leading-read); }
 /* devin's .page-container */
 .nav-container {
   width: 100%;
-  max-width: 1400px;
+  max-width: var(--page-max);
   margin-inline: auto;
-  padding-inline: 20px;
-}
-@media (min-width: 768px) {
-  .nav-container { padding-inline: 40px; }
-}
-@media (min-width: 1024px) {
-  .nav-container { padding-inline: 60px; }
+  padding-inline: var(--page-gutter);
 }
 
 /* 12px block padding around a 32px row = 56px bar. */
@@ -459,15 +467,43 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
 .hero {
   --nav-offset: 56px;
   display: flex;
-  min-height: 80svh;
+  min-height: 1000vh;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-block);
+  gap: var(--space-screen);
   padding:
-    calc(var(--nav-offset) + var(--space-screen)) var(--space-page)
-    var(--space-screen);
-  text-align: center;
+    calc(var(--nav-offset) + var(--space-screen)) 0 var(--space-screen);
+}
+
+/* The copy sits on the shared page frame, so its left edge lines up with the
+   nav above and the cards below; the image runs the full width of the window. */
+.hero-copy {
+  display: flex;
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-block);
+  text-align: left;
+}
+
+.hero-media {
+  background: #000;
+}
+
+/* Cropped from the image's 2:1 to 8:3 so the cards show sooner, which shows 75%
+   of the source height. In the padded export the agents and the star sit between
+   24% and 75% of the height, centred on 49.4%, so a centred crop clears them with
+   about 11% of black above and 12% below. The earlier 56% offset was for the
+   unpadded file and would now sit the row low. */
+.hero-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 3;
+  object-fit: cover;
+  object-position: 50% 50%;
 }
 
 .hero-headline {
@@ -515,12 +551,13 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
    the density and corner switches carry through. */
 
 .pillars {
-  padding: 0 var(--space-page) var(--space-screen);
+  padding: 0 0 var(--space-screen);
 }
 
 .pillars-inner {
-  max-width: 1100px;
+  max-width: var(--page-max);
   margin-inline: auto;
+  padding-inline: var(--page-gutter);
 }
 
 /* One step down from the hero's 36px, at the same weight, so the page reads as
