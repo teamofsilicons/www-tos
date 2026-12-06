@@ -466,16 +466,42 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
 
 .hero {
   --nav-offset: 56px;
+  position: relative;
+  isolation: isolate;
   display: flex;
   min-height: 1000vh;
   flex-direction: column;
   gap: var(--space-screen);
   padding:
     calc(var(--nav-offset) + var(--space-screen)) 0 var(--space-screen);
+  background: #000;
+}
+
+/* The wall, as the hero's background. The layer spans the whole 1000vh and the
+   pin inside it holds exactly one viewport of image, so the wall stays put while
+   the hero scrolls past. background-size: cover would instead stretch a 2:1 image
+   over 1000vh and show a handful of magnified dots. A negative z-index keeps it
+   under the copy while isolation on .hero stops it escaping behind the page. */
+.hero-bg {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+
+.hero-bg-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+.hero-bg-image {
+  object-fit: cover;
+  object-position: center;
 }
 
 /* The copy sits on the shared page frame, so its left edge lines up with the
-   nav above and the cards below; the image runs the full width of the window. */
+   nav above and the cards below. It reads over the wall, so its colours come from
+   the foundation's over-media roles rather than the page's ink on paper. */
 .hero-copy {
   display: flex;
   width: 100%;
@@ -488,24 +514,6 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
   text-align: left;
 }
 
-.hero-media {
-  background: #000;
-}
-
-/* Cropped from the image's 2:1 to 8:3 so the cards show sooner, which shows 75%
-   of the source height. In the padded export the agents and the star sit between
-   24% and 75% of the height, centred on 49.4%, so a centred crop clears them with
-   about 11% of black above and 12% below. The earlier 56% offset was for the
-   unpadded file and would now sit the row low. */
-.hero-image {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 8 / 3;
-  object-fit: cover;
-  object-position: 50% 50%;
-}
-
 .hero-headline {
   max-width: 24ch;
   margin: 0;
@@ -515,7 +523,7 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
   text-wrap: balance;
-  color: var(--foreground);
+  color: var(--on-media);
 }
 
 .hero-subhead {
@@ -525,25 +533,28 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
   line-height: var(--leading-read);
   letter-spacing: var(--body-tracking);
   text-wrap: pretty;
-  color: var(--text-secondary);
+  /* --on-media is white in both themes; written with alpha because the build
+     flattens color-mix() over a var() to the bare variable. */
+  color: rgb(255 255 255 / 0.76);
 }
 
-/* A filled primary action: near-black ink, not the accent, per the foundation. */
+/* A filled action on the wall: the page's near-black --primary would disappear
+   into it, so the fill inverts to --on-media with dark ink. */
 .hero-cta {
   display: inline-flex;
   height: var(--control-height-lg);
   align-items: center;
   padding-inline: var(--space-block);
   border-radius: var(--radius-control);
-  background: var(--primary);
-  color: var(--primary-foreground);
+  background: var(--on-media);
+  color: #111111;
   font: var(--label);
   letter-spacing: var(--label-tracking);
   text-decoration: none;
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
-.hero-cta:hover { background: var(--primary-hover); }
-.hero-cta:active { background: var(--primary-pressed); }
+.hero-cta:hover { background: rgb(255 255 255 / 0.88); }
+.hero-cta:active { background: rgb(255 255 255 / 0.74); }
 
 /* ─── Pillars ───────────────────────────────────────────────────────────
    Three cards under the hero: runtime, model routing, tools. Every colour,
