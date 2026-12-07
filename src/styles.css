@@ -534,10 +534,20 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
   padding-inline: var(--page-gutter);
   container-type: size;
 }
-/* On a phone the wall keeps a usable size (see the phone .hero rule above); on a
-   short screen the hero scrolls rather than shrinking the agents. */
+/* On a phone the agents always span the copy's width: the box is at least as
+   tall as they are at that width (frame width x scale / fit), so --w resolves to
+   the width, and the hero grows past one screen rather than shrinking them. The
+   s1 crop is taller than wide, so fitting it to the leftover height made it tiny.
+   Its sparkle sits near the image's top edge, so the top fade is shorter here. */
 @media (max-width: 767px) {
-  .hero-art { min-height: max(280px, 76vw); }
+  .hero-art {
+    min-height: calc((100vw - 2 * var(--page-gutter)) * var(--wall-scale) / var(--wall-fit));
+  }
+  .hero-art .hero-art-image {
+    mask-image:
+      linear-gradient(to right, transparent, #000 5%, #000 95%, transparent),
+      linear-gradient(to bottom, transparent, #000 1%);
+  }
 }
 @media (min-width: 768px) {
   .hero-art { --wall-scale: 1.4392; --wall-fit: 1.8534; --wall-pull: 0.14746; --wall-below: 0.09229; }
