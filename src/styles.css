@@ -491,7 +491,7 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
     min-height: 100svh;
     gap: var(--space-page);
     padding-top: calc(var(--nav-offset) + var(--space-page) + var(--space-block));
-    padding-bottom: var(--space-page);
+    padding-bottom: var(--space-stage);
   }
 }
 
@@ -503,7 +503,7 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
    agents at a different place, measured from the PNGs as the glow's extent:
 
      crop      size        agents x     agents y
-     mobile    1080x1350   88..967      26..1203    (the "s1" crop)
+     mobile    1080x1350   88..995      238..1106   (the "s2" crop)
      tablet    2048x1536   302..1725    242..1347
      desktop   2880x1440   365..2555    400..1041
 
@@ -521,10 +521,10 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
    the box, cropped by the hero's overflow, and fade out at its edges so a
    narrower image does not show a seam against the hero's black. */
 .hero-art {
-  --wall-scale: 1.2287;
-  --wall-fit: 0.9176;
+  --wall-scale: 1.1907;
+  --wall-fit: 1.2442;
   --wall-pull: 0.08148;
-  --wall-below: 0.13611;
+  --wall-below: 0.22593;
   position: relative;
   flex: 1 1 0;
   min-height: 0;
@@ -536,17 +536,10 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
 }
 /* On a phone the agents always span the copy's width: the box is at least as
    tall as they are at that width (frame width x scale / fit), so --w resolves to
-   the width, and the hero grows past one screen rather than shrinking them. The
-   s1 crop is taller than wide, so fitting it to the leftover height made it tiny.
-   Its sparkle sits near the image's top edge, so the top fade is shorter here. */
+   the width, and the hero grows past one screen rather than shrinking them. */
 @media (max-width: 767px) {
   .hero-art {
     min-height: calc((100vw - 2 * var(--page-gutter)) * var(--wall-scale) / var(--wall-fit));
-  }
-  .hero-art .hero-art-image {
-    mask-image:
-      linear-gradient(to right, transparent, #000 5%, #000 95%, transparent),
-      linear-gradient(to bottom, transparent, #000 1%);
   }
 }
 @media (min-width: 768px) {
