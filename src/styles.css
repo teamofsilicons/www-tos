@@ -503,7 +503,7 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
    agents at a different place, measured from the PNGs as the glow's extent:
 
      crop      size        agents x     agents y
-     mobile    1080x1350   58..998      143..1156   (the "b" crop)
+     mobile    1080x1350   88..967      26..1203    (the "s1" crop)
      tablet    2048x1536   302..1725    242..1347
      desktop   2880x1440   365..2555    400..1041
 
@@ -521,10 +521,10 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
    the box, cropped by the hero's overflow, and fade out at its edges so a
    narrower image does not show a seam against the hero's black. */
 .hero-art {
-  --wall-scale: 1.1489;
-  --wall-fit: 1.0661;
-  --wall-pull: 0.05370;
-  --wall-below: 0.17963;
+  --wall-scale: 1.2287;
+  --wall-fit: 0.9176;
+  --wall-pull: 0.08148;
+  --wall-below: 0.13611;
   position: relative;
   flex: 1 1 0;
   min-height: 0;

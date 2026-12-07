@@ -3,7 +3,7 @@ import { GithubLogoIcon } from "@/components/icons";
 import { WebyButton } from "@/components/weby";
 import wallDesktop from "../../public/silicon-wall-agents-2880x1440-front.png";
 import wallTablet from "../../public/silicon-wall-agents-tablet-2048x1536.png";
-import wallMobile from "../../public/silicon-wall-agents-mobile-b-1080x1350.png";
+import wallMobile from "../../public/silicon-wall-agents-mobile-s1-1080x1350.png";
 
 /**
  * The hero is the copy over the Silicon wall, whose agents fill the space below it.
