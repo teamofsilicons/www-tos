@@ -481,6 +481,19 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
 @media (min-width: 1024px) {
   .hero { padding-bottom: calc(var(--space-screen) + var(--space-page) + var(--space-block)); }
 }
+/* On a phone the screen-sized spacing above (80px top and bottom, 64px between)
+   left the wall's box ~140px tall, so the agents shrank to a third of the width
+   and floated in black. Phones get page-sized spacing instead, and the hero grows
+   past one screen rather than letting the wall drop under a usable size. */
+@media (max-width: 767px) {
+  .hero {
+    height: auto;
+    min-height: 100svh;
+    gap: var(--space-page);
+    padding-top: calc(var(--nav-offset) + var(--space-page) + var(--space-block));
+    padding-bottom: var(--space-page);
+  }
+}
 
 /* The wall, in the space the copy leaves: the box between the copy and the
    hero's bottom padding, on the page frame. It is a size container, so the image
@@ -520,6 +533,11 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
   margin-inline: auto;
   padding-inline: var(--page-gutter);
   container-type: size;
+}
+/* On a phone the wall keeps a usable size (see the phone .hero rule above); on a
+   short screen the hero scrolls rather than shrinking the agents. */
+@media (max-width: 767px) {
+  .hero-art { min-height: max(260px, 64vw); }
 }
 @media (min-width: 768px) {
   .hero-art { --wall-scale: 1.4392; --wall-fit: 1.8534; --wall-pull: 0.14746; --wall-below: 0.09229; }
