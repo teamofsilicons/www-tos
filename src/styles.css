@@ -503,7 +503,7 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
    agents at a different place, measured from the PNGs as the glow's extent:
 
      crop      size        agents x     agents y
-     mobile    1080x1350   237..976     219..1106   (the "s3e" crop; framed below)
+     mobile    1080x1350   88..995      238..1106   (the "s2" crop)
      tablet    2048x1536   302..1725    242..1347
      desktop   2880x1440   365..2555    400..1041
 
@@ -521,12 +521,9 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
    the box, cropped by the hero's overflow, and fade out at its edges so a
    narrower image does not show a seam against the hero's black. */
 .hero-art {
-  /* s3e is a loose scatter: its frame is a fixed 868px wide (as s3's was) and
-     centred on the agents, so nudging one agent moves it on screen rather than
-     rescaling the whole group to its new width. */
-  --wall-scale: 1.2442;
-  --wall-fit: 1.2176;
-  --wall-pull: 0.15972;
+  --wall-scale: 1.1907;
+  --wall-fit: 1.2442;
+  --wall-pull: 0.08148;
   --wall-below: 0.22593;
   position: relative;
   flex: 1 1 0;
