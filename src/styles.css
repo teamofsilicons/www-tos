@@ -503,7 +503,7 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
    agents at a different place, measured from the PNGs as the glow's extent:
 
      crop      size        agents x     agents y
-     mobile    1080x1350   59..1004     237..1133
+     mobile    1080x1350   58..998      143..1156   (the "b" crop)
      tablet    2048x1536   302..1725    242..1347
      desktop   2880x1440   365..2555    400..1041
 
@@ -521,10 +521,10 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
    the box, cropped by the hero's overflow, and fade out at its edges so a
    narrower image does not show a seam against the hero's black. */
 .hero-art {
-  --wall-scale: 1.1429;
-  --wall-fit: 1.2054;
-  --wall-pull: 0.05463;
-  --wall-below: 0.20093;
+  --wall-scale: 1.1489;
+  --wall-fit: 1.0661;
+  --wall-pull: 0.05370;
+  --wall-below: 0.17963;
   position: relative;
   flex: 1 1 0;
   min-height: 0;
@@ -537,7 +537,7 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
 /* On a phone the wall keeps a usable size (see the phone .hero rule above); on a
    short screen the hero scrolls rather than shrinking the agents. */
 @media (max-width: 767px) {
-  .hero-art { min-height: max(260px, 64vw); }
+  .hero-art { min-height: max(280px, 76vw); }
 }
 @media (min-width: 768px) {
   .hero-art { --wall-scale: 1.4392; --wall-fit: 1.8534; --wall-pull: 0.14746; --wall-below: 0.09229; }
@@ -639,6 +639,16 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
 }
 .hero-cta-secondary:hover { background: rgb(255 255 255 / 0.1); }
 .hero-cta-secondary:active { background: rgb(255 255 255 / 0.16); }
+
+/* Phones: the headline steps down to the foundation's display size (28px), still
+   two lines at 393px. The actions keep their 40px height, a tap target, but trim
+   their padding and gap so the pair stays on one row down to ~360px rather than
+   stacking. The subhead stays at 16px for reading. */
+@media (max-width: 767px) {
+  .hero-headline { font-size: var(--text-2xl); }
+  .hero-actions { gap: var(--space-group); }
+  .hero-cta { padding-inline: var(--space-group); }
+}
 
 /* ─── Weby ──────────────────────────────────────────────────────────────
    "hero-b": the section weby.tsx mounts between the hero and the cards when the
