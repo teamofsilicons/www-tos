@@ -1,994 +1,1059 @@
 @import "tailwindcss";
 
-/* ─── Fonts ─────────────────────────────────────────────────────────── */
+/* Allo is loaded by next/font/local in src/app/layout.tsx, which exposes it as
+   --font-allo; the foundation reads `var(--font-allo, "Allo")`. Only the variable face is
+   loaded — allo-font also ships nine static obliques (~727 kB) nothing here uses. */
 
-@font-face {
-  font-family: "BDO Grotesk";
-  src: url("./fonts/bdo-grotesk/BDOGrotesk-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "BDO Grotesk";
-  src: url("./fonts/bdo-grotesk/BDOGrotesk-Medium.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "BDO Grotesk";
-  src: url("./fonts/bdo-grotesk/BDOGrotesk-Bold.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "BDO Grotesk";
-  src: url("./fonts/bdo-grotesk/BDOGrotesk-Black.woff2") format("woff2");
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-}
+/* Silicon UI design tokens. See src/foundation.css — vendored, not edited here. */
+@import "./foundation.css";
 
-/* Hedvig Letters Serif: hero/display serif. */
-@font-face {
-  font-family: "Hedvig Letters Serif";
-  src: url("./fonts/hedvig-letters-serif/HedvigLettersSerif-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* Geist Pixel (https://vercel.com/font?type=pixel). Square for the wordmark,
-   nav and small accents; Grid for large display headlines. */
-@font-face {
-  font-family: "Geist Pixel Square";
-  src: url("./fonts/geist-pixel/GeistPixel-Square.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Geist Pixel Grid";
-  src: url("./fonts/geist-pixel/GeistPixel-Grid.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
+/* ─── Tailwind theme ────────────────────────────────────────────────────
+   Colour roles only. Tailwind's colour namespace is --color-*, which nothing in
+   the foundation uses, so these mappings are collision-free.
+   Deliberately NOT mapped here: the foundation's --text-*, --radius-*, --shadow-*,
+   --ease-* and --font-* tokens share Tailwind's own namespaces, so declaring them
+   would emit self-referencing custom properties (--radius-control: var(--radius-control))
+   that only resolve because this file imports foundation.css after Tailwind. Those
+   roles are plain classes further down instead, which cannot break on import order. */
 
 @theme inline {
-  --font-sans: "BDO Grotesk", system-ui, sans-serif;
-  --font-serif: "Hedvig Letters Serif", Georgia, "Times New Roman", serif;
-  --font-pixel-square: "Geist Pixel Square";
-  --font-pixel-grid: "Geist Pixel Grid";
+  /* Not a foundation token name, so this one is safe to map: it gives Tailwind its
+     font-sans utility and feeds the nav CSS, which asks for --font-sans. */
+  --font-sans: var(--font-body);
 
-  /* Color utilities */
   --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-ink: var(--ink);
-  --color-border: var(--border);
-  --color-muted-fg: var(--muted-fg);
-  --color-accent: var(--accent);
-  --color-beige: var(--beige);
-}
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-pressed: var(--surface-pressed);
 
-:root {
-  --background: #fffdf9;
-  --foreground: #1e1e1c;
-  --ink: #181818;
-  --border: #e7e3d8;
-  --muted-fg: #6e6b63;
-  --accent: #1f5cb1;
-  --beige: #ede8e0;
+  --color-foreground: var(--foreground);
+  --color-text-soft: var(--text-soft);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-pressed: var(--primary-pressed);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
 }
 
 /* ─── Base ──────────────────────────────────────────────────────────── */
 
 html {
   font-size: 16px;
+  background: var(--background);
 }
 
-html,
 body {
-  background: var(--background);
+  font: var(--body);
+  letter-spacing: var(--body-tracking);
   color: var(--foreground);
-  font-family: var(--font-sans);
-  letter-spacing: 0;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+  background: var(--background);
 }
+
+/* The foundation's text roles. Headings carry display shapes and tracking; `font`
+   can't hold letter-spacing, so each role sets it alongside. */
+h1 { font: var(--h1); letter-spacing: var(--h1-tracking); }
+h2 { font: var(--h2); letter-spacing: var(--h2-tracking); }
+h3 { font: var(--h3); letter-spacing: var(--h3-tracking); }
+
+/* Running text reads at the longer leading, per the foundation's note. */
+p { line-height: var(--leading-read); }
 
 ::selection {
-  background: var(--ink);
-  color: var(--background);
+  background: var(--accent-subtle);
+  color: var(--foreground);
 }
 
-:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
+/* ─── Page frame ────────────────────────────────────────────────────────
+   One container geometry for the nav, the hero copy and the cards, so their
+   left edges line up at every width. The numbers are the nav's own, since the
+   nav's design is fixed: it keeps exactly the max-width and gutters it had.
+   Everything that should sit on that column uses these three declarations
+   rather than its own, so the two grids cannot drift apart again. */
 
-button:not(:disabled),
-[role="button"]:not([aria-disabled="true"]),
-a[href] {
-  cursor: pointer;
+:root {
+  --page-max: 1400px;
+  --page-gutter: 20px;
 }
+@media (min-width: 768px) { :root { --page-gutter: 40px; } }
+@media (min-width: 1024px) { :root { --page-gutter: 60px; } }
+
+/* ─── Role classes ──────────────────────────────────────────────────────
+   The foundation's non-colour scales, as plain classes. Each reads its token at
+   runtime, so the dark theme, data-density="comfortable" and data-corners all
+   keep working. */
+
+.rounded-detail { border-radius: var(--radius-detail); }
+.rounded-control { border-radius: var(--radius-control); }
+.rounded-container { border-radius: var(--radius-container); }
+.rounded-overlay { border-radius: var(--radius-overlay); }
+/* No .rounded-full here: Tailwind already ships that utility, and the foundation's
+   --radius-full is a pill either way, so redefining it would only shadow Tailwind's. */
+
+.shadow-resting { box-shadow: var(--shadow-resting); }
+.shadow-raised { box-shadow: var(--shadow-raised); }
+.shadow-floating { box-shadow: var(--shadow-floating); }
 
 /* ─── Typography helpers ────────────────────────────────────────────── */
 
-.font-pixel-square {
-  font-family: var(--font-pixel-square), monospace;
-}
-.font-pixel-grid {
-  font-family: var(--font-pixel-grid), monospace;
+.text-display { font: var(--display); letter-spacing: var(--display-tracking); }
+.text-h1 { font: var(--h1); letter-spacing: var(--h1-tracking); }
+.text-h2 { font: var(--h2); letter-spacing: var(--h2-tracking); }
+.text-h3 { font: var(--h3); letter-spacing: var(--h3-tracking); }
+.text-body { font: var(--body); letter-spacing: var(--body-tracking); }
+.text-label { font: var(--label); letter-spacing: var(--label-tracking); }
+.text-small { font: var(--small); letter-spacing: var(--small-tracking); }
+.text-caption { font: var(--caption); letter-spacing: var(--caption-tracking); }
+.text-hint { font: var(--hint); letter-spacing: var(--hint-tracking); }
+
+/* ─── Nav palette ───────────────────────────────────────────────────────
+   The nav below is the design from the blue-hero redesign, kept as it was. It
+   asks for --ink, which predates the foundation; --primary is the same #181818,
+   so it maps across exactly. Its two link-hover colours read the foundation's
+   --accent (TOS blue #3460F0) rather than the old hero's #1f5cb1. */
+
+:root {
+  --ink: var(--primary);
 }
 
-/* ─── Buttons ───────────────────────────────────────────────────────── */
+/* ─── Navigation ─────────────────────────────────────────────────────── */
+/* Geometry, type scale and interaction mirror devin.ai's primary nav. */
 
-.reach-out {
+.site-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: var(--background);
+}
+
+/* devin's .page-container */
+.nav-container {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+
+/* 12px block padding around a 32px row = 56px bar. */
+.site-nav-bar {
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
   display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 0.75rem;
   align-items: center;
+  justify-content: space-between;
+  padding-block: 12px;
 }
 
-.button {
+.site-nav-left { display: flex; align-items: center; gap: 40px; min-width: 0; }
+.site-nav-brand { flex: 0 0 auto; display: flex; align-items: center; }
+.site-nav-brand img { display: block; height: 24px; width: auto; }
+
+.site-nav-list { display: none; align-items: center; margin: 0; padding: 0; list-style: none; }
+
+.site-nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 200px;
+  background: transparent;
+  color: var(--ink);
+  font: 400 14px/1.4 var(--font-sans);
+  white-space: nowrap;
+  user-select: none;
+  transition: background-color 150ms;
+}
+.site-nav-link:hover,
+.site-nav-link[aria-expanded="true"] { background: rgba(0, 0, 0, 0.06); }
+.site-nav-link:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.site-nav-products-trigger { gap: 4px; padding-left: 14px; padding-right: 10px; }
+
+.nav-chevron { display: flex; align-items: center; transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+[aria-expanded="true"] > .nav-chevron { transform: rotate(180deg); }
+
+/* Pill buttons: ghost / outline / solid, all 32px tall to match the nav links. */
+.site-nav-actions { display: none; align-items: center; gap: 6px; flex: 0 0 auto; }
+
+.nav-btn {
+  box-sizing: border-box;
   width: fit-content;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.375rem;
-  padding: 0.5rem 0.75rem;
-  font-family: var(--font-sans);
-  font-size: 1rem;
-  font-weight: 400;
-  line-height: 1.5;
-  letter-spacing: 0;
-  border-radius: 0.5rem;
-  cursor: pointer;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9999px;
+  font: 400 14px/1.4 var(--font-sans);
+  white-space: nowrap;
+  overflow: clip;
   user-select: none;
-  text-decoration: none !important;
-  white-space: nowrap;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease,
-    box-shadow 0.15s ease,
-    transform 0.1s ease;
+  transition: background-color 200ms, border-color 200ms, color 200ms;
 }
+.nav-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+/* Square icon-only pill: drop the label padding. */
+.nav-btn-icon { width: 32px; padding: 0; }
+.site-nav-mobile-actions .nav-btn-icon { width: 40px; padding: 0; }
+.nav-btn-ghost { background: transparent; color: var(--ink); }
+.nav-btn-ghost:hover { background: rgba(0, 0, 0, 0.06); }
+.nav-btn-outline { padding-inline: 13px; border: 1px solid rgba(0, 0, 0, 0.14); background: transparent; color: var(--ink); }
+.nav-btn-outline:hover { background: rgba(0, 0, 0, 0.06); }
+.nav-btn-solid { background: var(--ink); color: #fff; }
+.nav-btn-solid:hover { background: color-mix(in srgb, var(--ink) 82%, #fff); }
 
-.button.primary {
-  color: white;
-  background-color: var(--accent);
-  border: 1px solid rgba(31, 92, 177, 0.35);
-  box-shadow:
-    0 4px 6px -1px rgba(0, 0, 0, 0.08),
-    0 2px 4px -2px rgba(0, 0, 0, 0.06);
-  font-weight: 500;
-}
-
-.button.primary:hover {
-  background-color: #184a94;
-  border-color: rgba(24, 74, 148, 0.45);
-}
-
-.button.secondary {
-  color: var(--foreground);
-  background-color: rgba(255, 255, 255, 0.7);
-  border: 1px solid #e5e5e5;
-  box-shadow:
-    0 4px 6px -1px rgba(0, 0, 0, 0.08),
-    0 2px 4px -2px rgba(0, 0, 0, 0.06);
-  backdrop-filter: blur(12px);
-}
-
-.button.secondary:hover {
-  background-color: rgba(237, 232, 224, 0.55);
-  border-color: rgba(31, 92, 177, 0.22);
-}
-
-.button.small {
-  padding: 0.25rem 0.625rem;
-  font-size: 0.875rem;
-}
-
-.button:active {
-  transform: scale(0.98);
-}
-
-.button:focus-visible {
-  outline: none;
-  box-shadow:
-    0 0 0 2px var(--background),
-    0 0 0 4px rgba(31, 92, 177, 0.35);
-}
-
-@media (max-width: 600px) {
-  .reach-out {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.5rem;
-  }
-
-  .reach-out .button {
-    width: 100%;
-  }
-}
-
-@media (hover: none) {
-  .button {
-    touch-action: manipulation;
-  }
-}
-
-/* ─── Dithered photos ──────────────────────────────────────────────── */
-
-/* One canvas pixel per CSS pixel, scaled without smoothing so every dot of
-   the screen stays crisp. */
-.dither-image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-  opacity: 0;
-  transition: opacity 400ms ease;
-}
-
-.dither-image[data-ready] {
-  opacity: 1;
-}
-
-/* ─── Booklet ───────────────────────────────────────────────────────── */
-
-/* The paper is near-white, so the section sits on a warmer surface or the
-   book dissolves into the page. Edges fade back to the site background so
-   scrolling in and out of the pinned section has no hard seam. */
-
-.booklet-section {
-  --paper: #fefdfa;
-  background:
-    linear-gradient(
-      to bottom,
-      var(--background) 0%,
-      rgba(255, 253, 249, 0) 6%,
-      rgba(255, 253, 249, 0) 94%,
-      var(--background) 100%
-    ),
-    radial-gradient(ellipse 75% 60% at 50% 48%, #f5f1e8 0%, #ece6da 55%, #e4ddcf 100%);
-}
-
-/* The canvas covers the whole pinned viewport. The camera frames the book
-   inside it, so a page lifting towards the viewer has room to grow instead of
-   being clipped by a fixed-ratio box. */
-
-.booklet-canvas {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  outline: none;
-  pointer-events: none;
-  touch-action: pan-y;
-  transition: opacity 320ms ease;
-}
-
-.booklet-section[data-status="ready"] .booklet-canvas {
-  opacity: 1;
-}
-
-/* Cover image shown until the textures load, and kept if WebGL fails. */
-.booklet-fallback {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: min(62dvh, 78vw);
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: 0.3rem;
-  transform: translate(-50%, -50%);
-  background: var(--paper);
-  box-shadow:
-    0 30px 60px -30px rgba(46, 39, 28, 0.45),
-    0 6px 14px -6px rgba(46, 39, 28, 0.25);
-  transition: opacity 320ms ease;
-}
-
-.booklet-fallback img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.booklet-section[data-status="ready"] .booklet-fallback {
-  pointer-events: none;
-  opacity: 0;
-}
-
-.booklet-meta {
-  position: absolute;
-  bottom: max(1.25rem, 3.5dvh);
-  left: 50%;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  width: min(40rem, calc(100vw - 3rem));
-  transform: translateX(-50%);
-}
-
-.booklet-meta__label {
-  font-size: 0.8125rem;
-  color: var(--muted-fg);
-  white-space: nowrap;
-}
-
-.booklet-meta__track {
-  position: relative;
-  flex: 1;
-  height: 1px;
-  background: #d9d2c4;
-  overflow: hidden;
-}
-
-.booklet-meta__bar {
-  position: absolute;
-  inset: 0;
-  transform-origin: left center;
-  transform: scaleX(0);
-  background: var(--accent);
-}
-
-.booklet-meta__counter {
-  font-family: var(--font-pixel-square), monospace;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
-  color: var(--muted-fg);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.booklet-section[data-status="failed"] {
-  height: 100dvh !important;
-}
-
-.booklet-section[data-status="failed"] .booklet-meta {
-  display: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .booklet-section {
-    height: 100dvh !important;
-  }
-
-  .booklet-meta {
-    display: none;
-  }
-
-  .booklet-canvas,
-  .booklet-fallback {
-    transition: none;
-  }
-}
-
-/* ─── Writings ──────────────────────────────────────────────────────── */
-
-/* article.css leaves list markers to the browser, and Tailwind's preflight
-   removes them, so put them back inside post bodies. */
-.w-body ul {
-  list-style: disc;
-}
-
-.w-body ul ul {
-  list-style: circle;
-}
-
-.w-body ol {
-  list-style: decimal;
-}
-
-/* The timeline: a hairline down the left with a dot per post, grouped under
-   pixel-font month labels. Articles get a filled dot, notes a hollow one. */
-
-.wt {
-  --wt-rail: 7px;
-  --wt-indent: 34px;
-  --wt-line: #d6d0c1;
-  position: relative;
-}
-
-.wt::before {
-  content: "";
-  position: absolute;
-  top: 6px;
-  bottom: 0;
-  left: var(--wt-rail);
-  width: 0.5px;
-  background: var(--wt-line);
-  box-shadow: 0 0 0 0.25px var(--wt-line);
-}
-
-.wt-group + .wt-group {
-  margin-top: 2.75rem;
-}
-
-.wt-month {
-  position: relative;
-  margin: 0 0 1.25rem;
-  padding-left: var(--wt-indent);
-  font-family: var(--font-pixel-square), monospace;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--muted-fg);
-}
-
-.wt-month::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: calc(var(--wt-rail) - 4px);
-  width: 8.5px;
-  height: 8.5px;
-  transform: translateY(-50%) rotate(45deg);
-  background: var(--background);
-  border: 0.5px solid var(--muted-fg);
-}
-
-.wt-list {
+.site-nav-mobile-toggle {
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
-}
-
-.wt-item {
-  position: relative;
-  padding-left: var(--wt-indent);
-}
-
-.wt-dot {
-  position: absolute;
-  top: 0.4rem;
-  left: calc(var(--wt-rail) - 4.75px);
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 4px var(--background);
-}
-
-.wt-dot--note {
-  background: var(--background);
-  border: 1px solid var(--accent);
-}
-
-.wt-meta {
-  display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem;
-  font-family: var(--font-pixel-square), monospace;
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
-  color: var(--muted-fg);
+  justify-content: center;
+  gap: 6px;
+  width: 36px;
+  height: 36px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
-
-.wt-article {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 1.25rem;
-  align-items: start;
-}
-
-.wt-article__title {
-  margin-top: 0.4rem;
-  font-family: var(--font-serif);
-  font-size: 1.625rem;
-  font-weight: 400;
-  line-height: 1.18;
-  color: var(--foreground);
-  text-wrap: balance;
-}
-
-.wt-article__title a,
-.wt-note__title a {
-  transition: color 0.15s ease;
-}
-
-.wt-article__title a:hover,
-.wt-note__title a:hover {
-  color: var(--accent);
-}
-
-.wt-article__tldr {
-  margin-top: 0.5rem;
-  font-size: 0.97rem;
-  line-height: 1.6;
-  color: #4a4842;
-  text-wrap: pretty;
-}
-
-.wt-thumb {
+.site-nav-mobile-toggle span {
   display: block;
-  width: 9.5rem;
-  aspect-ratio: 4 / 3;
-  margin-top: 1.4rem;
-  overflow: hidden;
-  border-radius: 0.375rem;
-  background: var(--beige);
-  border: 0.5px solid var(--border);
+  width: 18px;
+  height: 1.5px;
+  background: var(--ink);
+  transition: transform 150ms ease-out;
 }
+.site-nav-mobile-toggle[aria-expanded="true"] span:first-of-type { transform: rotate(45deg) translate(2.5px, 2.5px); }
+.site-nav-mobile-toggle[aria-expanded="true"] span:last-of-type { transform: rotate(-45deg) translate(2.5px, -2.5px); }
 
-.wt-thumb img {
+/* Full-bleed dropdown: blurs the page behind it and shares one white
+   surface with the bar via a ::before that reaches up past the bar. */
+.site-nav-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+  animation: nav-fade-in 220ms ease-out both;
+}
+.site-nav-backdrop[data-state="closing"] { animation: nav-fade-out 170ms ease-in both; }
+
+.site-nav-mega {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  isolation: isolate;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.06);
+  animation: nav-mega-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.site-nav-mega[data-state="closing"] {
+  pointer-events: none;
+  animation: nav-mega-out 170ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+.site-nav-mega::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: calc(-1 * var(--nav-h, 52px));
+  background: #fff;
+  pointer-events: none;
+}
+.site-nav-mega-viewport { position: relative; width: 100%; overflow: clip; }
+
+.site-nav-mega-grid {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  align-items: start;
+  padding-top: 12px;
+  padding-bottom: 32px;
+  max-height: calc(100dvh - var(--nav-h, 52px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-.wt-note {
-  padding: 0.85rem 1rem 0.9rem;
-  border: 0.5px solid var(--border);
-  border-radius: 0.625rem;
-  background: rgba(255, 255, 255, 0.65);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+.nav-mega-col { grid-column: span 5; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.nav-mega-group { display: flex; flex-direction: column; align-items: flex-start; }
+.nav-mega-group h3 {
+  margin: 0 0 4px;
+  font: 400 13px/1.4 var(--font-sans);
+  color: color-mix(in srgb, var(--ink) 56%, transparent);
 }
 
-.wt-note__title {
-  margin-top: 0.35rem;
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.35;
-}
-
-.wt-note__text {
-  margin-top: 0.3rem;
-  font-size: 0.97rem;
-  line-height: 1.6;
-  color: #3d3b36;
-  text-wrap: pretty;
-}
-
-.wt-note__foot {
+.nav-mega-link {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
+  width: 100%;
+  max-width: 100%;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
+  gap: 4px;
+  padding: 4px 0;
+  border-radius: 2px;
+  color: var(--ink);
+  font: 400 15px/1.4 var(--font-sans);
+  transition: color 150ms;
 }
+.nav-mega-link:last-child { padding-bottom: 0; }
+.nav-mega-link:hover { color: var(--accent); }
+.nav-mega-link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
-.wt-permalink {
-  margin-top: 0.75rem;
-  font-family: var(--font-pixel-square), monospace;
-  font-size: 0.6875rem;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--muted-fg);
-}
-
-.wt-permalink:hover {
-  color: var(--accent);
-}
-
-.wt-byline {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.9rem;
-  margin-top: 0.75rem;
-}
-
-.wt-byline__author {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8125rem;
-  color: var(--foreground);
-}
-
-.wt-byline__author:hover span {
-  color: var(--accent);
-}
-
-.wt-avatar {
-  flex: none;
-  border-radius: 50%;
-  object-fit: cover;
-  background: var(--beige);
-}
-
-.wt-avatar--initial {
-  display: inline-grid;
-  place-items: center;
-  font-size: 0.625rem;
-  font-weight: 500;
-  color: var(--muted-fg);
-  border: 0.5px solid var(--border);
-}
-
-.wt-avatar--initial.wt-avatar--large {
-  font-family: var(--font-serif);
-  font-size: 2rem;
-  color: var(--accent);
-}
-
-.wt-badge {
-  display: inline-flex;
-  align-items: center;
-  height: 1.375rem;
-  padding: 0 0.5rem;
-  border-radius: 0.3rem;
-  border: 0.5px solid #d9d2c4;
-  background: var(--beige);
-  font-family: var(--font-pixel-square), monospace;
-  font-size: 0.6875rem;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--foreground);
-}
-
-.wt-badge--silicon {
-  border-color: rgba(31, 92, 177, 0.25);
-  background: rgba(31, 92, 177, 0.08);
-  color: var(--accent);
-}
-
-.wt-link {
-  color: var(--accent);
-  text-decoration: underline;
-  text-decoration-color: rgba(31, 92, 177, 0.3);
-  text-underline-offset: 4px;
-}
-
-.wt-link:hover {
-  text-decoration-color: var(--accent);
-}
-
-.wt-summary {
-  margin: 1.5rem 0 2rem;
-  font-family: var(--font-pixel-square), monospace;
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
-  color: var(--muted-fg);
-}
-
-.wt-empty {
+.nav-mega-card {
+  grid-column: 19 / span 6;
+  min-height: 350px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 1rem;
-  padding: 2.5rem 0 1rem;
-  border-top: 0.5px solid var(--border);
+  justify-content: flex-end;
+  overflow: hidden;
+  padding: 24px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #fff;
+  transition: opacity 200ms;
+}
+.nav-mega-card:hover { opacity: 0.9; }
+.nav-mega-card-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 400 20px/1.2 var(--font-sans);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
-@media (max-width: 560px) {
-  .wt {
-    --wt-indent: 26px;
-  }
-
-  .wt-article {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .wt-thumb {
-    grid-row: 1;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    margin-top: 0.25rem;
-  }
-
-  .wt-article__title {
-    font-size: 1.4rem;
-  }
+/* Full-height mobile drawer below the bar. */
+.site-nav-mobile-panel {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--nav-h, 52px));
+  background: color-mix(in srgb, var(--background) 95%, transparent);
+  backdrop-filter: blur(12px);
 }
-
-/* Filters: type links, then a plain GET form for dates and order. */
-
-.wf {
+.site-nav-mobile-scroll {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 16px 20px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.site-nav-mobile-section { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
+.site-nav-mobile-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 1.25rem 0 0;
-  border-top: 0.5px solid var(--border);
-}
-
-/* Feed icons beside the page title. */
-.wt-feeds {
-  display: flex;
-  gap: 0.25rem;
-}
-
-.wt-feed {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 0.5rem;
-  color: var(--muted-fg);
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.wt-feed:hover {
-  background: var(--beige);
-  color: var(--accent);
-}
-
-/* The Filters dropdown: a <details>, so it works without JavaScript. */
-.wf-menu {
-  position: relative;
-}
-
-.wf-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  height: 2.125rem;
-  padding: 0 0.75rem;
-  border: 0.5px solid #d9d2c4;
-  border-radius: 0.5rem;
-  background: rgba(255, 255, 255, 0.7);
-  font-size: 0.875rem;
-  color: #57544c;
-  cursor: pointer;
-  list-style: none;
-  user-select: none;
-  transition: border-color 0.15s ease, color 0.15s ease;
-}
-
-.wf-toggle::-webkit-details-marker {
-  display: none;
-}
-
-.wf-toggle:hover,
-.wf-menu[open] .wf-toggle {
-  border-color: rgba(31, 92, 177, 0.35);
-  color: var(--foreground);
-}
-
-.wf-count {
-  display: grid;
-  place-items: center;
-  min-width: 1.1rem;
-  height: 1.1rem;
-  padding: 0 0.3rem;
-  border-radius: 999px;
-  background: var(--accent);
-  color: white;
-  font-size: 0.6875rem;
-  line-height: 1;
-}
-
-.wf-menu .wf-form {
-  position: absolute;
-  z-index: 30;
-  top: calc(100% + 0.5rem);
-  right: 0;
-  width: min(18rem, calc(100vw - 2rem));
-  flex-direction: column;
-  align-items: stretch;
-  padding: 1rem;
-  border: 0.5px solid #d9d2c4;
-  border-radius: 0.75rem;
-  background: var(--background);
-  box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.1),
-    0 2px 6px rgba(0, 0, 0, 0.05);
-}
-
-.wf-menu .wf-field input,
-.wf-menu .wf-field select {
   width: 100%;
+  padding: 12px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 400 16px/1.4 var(--font-sans);
+  text-align: left;
+}
+a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
+
+.site-nav-mobile-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 200ms ease-out;
+}
+.site-nav-mobile-collapse[data-open="true"] { grid-template-rows: 1fr; }
+.site-nav-mobile-collapse > div { overflow: hidden; }
+.site-nav-mobile-groups { display: flex; flex-direction: column; gap: 20px; padding: 8px 0 20px; }
+.site-nav-mobile-groups h3 {
+  margin: 0;
+  padding: 0 12px 4px;
+  font: 400 14px/1.4 var(--font-sans);
+  color: color-mix(in srgb, var(--ink) 56%, transparent);
+}
+.nav-mobile-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 2px;
+  color: var(--ink);
+  font: 400 16px/1.4 var(--font-sans);
+}
+.nav-mobile-link:hover { background: rgba(0, 0, 0, 0.06); color: var(--accent); }
+
+.site-nav-mobile-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 0 0 auto;
+  padding: 20px 20px 24px;
+}
+.site-nav-mobile-actions-row { display: flex; align-items: center; gap: 12px; }
+.site-nav-mobile-actions .nav-btn { height: 40px; padding-inline: 18px; }
+.site-nav-mobile-actions .nav-btn-outline { padding-inline: 17px; }
+
+@media (min-width: 1024px) {
+  .site-nav-list,
+  .site-nav-actions { display: flex; }
+  .site-nav-mobile-toggle,
+  .site-nav-mobile-panel { display: none; }
+  .site-nav-backdrop,
+  .site-nav-mega { display: block; }
 }
 
-.wf-kinds {
+@keyframes nav-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes nav-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes nav-mega-in {
+  from { opacity: 0; translate: 0 -8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes nav-mega-out {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 0 -8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-nav-mega,
+  .site-nav-mega[data-state="closing"],
+  .site-nav-backdrop,
+  .site-nav-backdrop[data-state="closing"] { animation-duration: 1ms; }
+  .nav-chevron { transition-duration: 1ms; }
+}
+
+
+/* ─── Hero ──────────────────────────────────────────────────────────────
+   Centred, type-led, on the foundation's own surface. The nav is fixed and
+   solid, so the top padding carries its height to keep the block optically
+   centred rather than sitting under it.
+
+   The headline sits on --text-3xl at every width rather than the --display role,
+   which is 28px in compact and sized for app headings. It was a fluid
+   clamp(--text-3xl, 6vw, --text-5xl) until a design pass set it flat; that only
+   changed wide screens, since --text-3xl was already the clamp's floor. Weight,
+   leading and tracking come from the foundation. */
+
+.hero {
+  --nav-offset: 56px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  height: 100vh;
+  height: 100svh;
+  flex-direction: column;
+  gap: var(--space-stage);
+  padding:
+    calc(var(--nav-offset) + var(--space-screen)) 0 var(--space-screen);
+  background: #000;
+}
+@media (min-width: 1024px) {
+  .hero { padding-bottom: calc(var(--space-screen) + var(--space-page) + var(--space-block)); }
+}
+
+/* The wall, in the space the copy leaves: the box between the copy and the
+   hero's bottom padding, on the page frame. It is a size container, so the image
+   can be sized against both of its dimensions with cq units.
+
+   Each crop of the wall (hero.tsx switches them at 768px and 1024px) has its
+   agents at a different place, measured from the PNGs as the glow's extent:
+
+     crop      size        agents x     agents y
+     mobile    1080x1350   59..1004     237..1133
+     tablet    2048x1536   302..1725    242..1347
+     desktop   2880x1440   365..2555    400..1041
+
+   From those, as ratios of the image's width:
+     --wall-scale  image width / agents width
+     --wall-fit    image width / agents height
+     --wall-pull   agents' left edge / image width
+     --wall-below  dark margin under the agents / image width
+
+   The image takes the largest width at which the agents fit the box both ways
+   (--w), so the agents span the frame when the box is wide enough and shrink to
+   its height when it is not. They are centred across the box, which when they
+   span it puts their outer edges on the nav's and the copy's gutters, and their
+   feet sit on the box's bottom edge. The image's own dark margins run outside
+   the box, cropped by the hero's overflow, and fade out at its edges so a
+   narrower image does not show a seam against the hero's black. */
+.hero-art {
+  --wall-scale: 1.1429;
+  --wall-fit: 1.2054;
+  --wall-pull: 0.05463;
+  --wall-below: 0.20093;
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+  container-type: size;
+}
+@media (min-width: 768px) {
+  .hero-art { --wall-scale: 1.4392; --wall-fit: 1.8534; --wall-pull: 0.14746; --wall-below: 0.09229; }
+}
+@media (min-width: 1024px) {
+  .hero-art { --wall-scale: 1.3151; --wall-fit: 4.4930; --wall-pull: 0.12674; --wall-below: 0.13854; }
+}
+
+.hero-art-image {
+  --w: min(100cqw * var(--wall-scale), 100cqh * var(--wall-fit));
+  position: absolute;
+  left: calc(var(--page-gutter) + (100cqw - var(--w) / var(--wall-scale)) / 2 - var(--w) * var(--wall-pull));
+  bottom: calc(var(--w) * var(--wall-below) * -1);
+  width: var(--w);
+  max-width: none;
+  height: auto;
+  mask-image:
+    linear-gradient(to right, transparent, #000 5%, #000 95%, transparent),
+    linear-gradient(to bottom, transparent, #000 15%);
+  mask-composite: intersect;
+}
+
+/* The copy sits on the shared page frame, so its left edge lines up with the
+   nav above and the cards below. It reads over the wall, so its colours come from
+   the foundation's over-media roles rather than the page's ink on paper. */
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-inset);
+  text-align: left;
+}
+
+.hero-headline {
+  max-width: 24ch;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+  color: var(--on-media);
+}
+
+.hero-subhead {
+  max-width: 58ch;
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: var(--leading-read);
+  letter-spacing: var(--body-tracking);
+  text-wrap: pretty;
+  /* --on-media is white in both themes; written with alpha because the build
+     flattens color-mix() over a var() to the bare variable. */
+  color: rgb(255 255 255 / 0.76);
+}
+
+/* A filled action on the wall: the page's near-black --primary would disappear
+   into it, so the fill inverts to --on-media with dark ink. */
+.hero-cta {
   display: inline-flex;
-  width: fit-content;
-  padding: 3px;
-  border: 0.5px solid #d9d2c4;
-  border-radius: 0.5rem;
-  background: rgba(255, 255, 255, 0.7);
+  height: var(--control-height-lg);
+  align-items: center;
+  gap: var(--space-related);
+  padding-inline: var(--space-inset);
+  border-radius: var(--radius-control);
+  background: var(--on-media);
+  color: #111111;
+  font: var(--label);
+  letter-spacing: var(--label-tracking);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
 }
+.hero-cta:hover { background: rgb(255 255 255 / 0.88); }
+.hero-cta:active { background: rgb(255 255 255 / 0.74); }
 
-.wf-kind {
-  padding: 0.25rem 0.75rem;
-  border-radius: 0.3rem;
-  font-size: 0.875rem;
-  color: #57544c;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.wf-kind:hover {
-  color: var(--foreground);
-}
-
-.wf-kind[aria-current="page"] {
-  background: var(--beige);
-  color: var(--foreground);
-}
-
-.wf-form {
+/* The headline and subhead read as one statement, 16px apart (.hero-copy's
+   gap); the actions are the next step, so they stand 32px off. */
+.hero-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.75rem 1rem;
+  gap: var(--space-section);
+  margin-top: calc(var(--space-page) - var(--space-inset));
 }
 
-.wf-field {
+/* The second action, outlined on the wall: no fill, white ink, a hairline of
+   white. Same height, padding and type as the first so the pair reads as one. */
+.hero-cta-secondary {
+  border: 1px solid rgb(255 255 255 / 0.32);
+  background: transparent;
+  color: var(--on-media);
+}
+.hero-cta-secondary:hover { background: rgb(255 255 255 / 0.1); }
+.hero-cta-secondary:active { background: rgb(255 255 255 / 0.16); }
+
+/* ─── Weby ──────────────────────────────────────────────────────────────
+   "hero-b": the section weby.tsx mounts between the hero and the cards when the
+   hero's "Learn more from Weby" is pressed. One screen tall on the page's own
+   paper, a centred column of the cube, its bubbles and an input; no chat window
+   around them. Motion uses the foundation's easing and stops for reduced motion. */
+
+/* The stage hangs from the top rather than centring vertically, so the cube
+   stays where it landed while the conversation grows beside it. */
+.weby {
   display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
+  min-height: 100vh;
+  min-height: 100svh;
+  align-items: flex-start;
+  justify-content: center;
+  padding:
+    calc(56px + 18vh) var(--page-gutter) var(--space-stage);
+  overflow: hidden;
+  background: var(--background);
+  scroll-margin-top: 0;
 }
 
-.wf-field > span {
-  font-family: var(--font-pixel-square), monospace;
-  font-size: 0.6875rem;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--muted-fg);
-}
-
-.wf-field input,
-.wf-field select {
-  height: 2rem;
-  padding: 0 0.5rem;
-  border: 0.5px solid #d0c9ba;
-  border-radius: 0.375rem;
-  background: white;
-  font-size: 0.875rem;
-  color: var(--foreground);
-}
-
-.wf-field input:focus-visible,
-.wf-field select:focus-visible {
-  outline: 2px solid rgba(31, 92, 177, 0.35);
-  outline-offset: 1px;
-}
-
-.wf-actions {
-  display: flex;
-  justify-content: space-between;
-  flex-direction: row-reverse;
-  align-items: center;
-  gap: 0.75rem;
-  height: 2rem;
-}
-
-.wf-clear {
-  font-size: 0.875rem;
-  color: var(--muted-fg);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.wf-clear:hover {
-  color: var(--foreground);
-}
-
-/* Pagination */
-
-.wp {
+/* The chat on the left and the cube on the right, the pair centred on the page.
+   Both hang from the top of the row, so the conversation grows downward beside
+   a cube that stays put. On narrow screens the cube sits above the chat. */
+.weby-stage {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 3rem;
-  padding-top: 1.25rem;
-  border-top: 0.5px solid var(--border);
-  font-size: 0.875rem;
+  width: 100%;
+  max-width: 760px;
+  grid-template-areas: "device" "chat";
+  justify-items: center;
+  align-items: start;
+  gap: var(--space-block);
+}
+@media (min-width: 768px) {
+  .weby-stage {
+    grid-template-areas: "chat device";
+    grid-template-columns: minmax(0, 460px) auto;
+    justify-content: center;
+    justify-items: stretch;
+    column-gap: var(--space-stage);
+  }
 }
 
-.wp-link {
-  color: var(--accent);
-}
-
-.wp-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.wp-link--next {
-  justify-self: end;
-}
-
-.wp-count {
-  font-family: var(--font-pixel-square), monospace;
-  font-size: 0.75rem;
-  color: var(--muted-fg);
-}
-
-/* After a post: older / newer, the authors, back to the timeline. */
-
-.wn {
+.weby-chat {
+  grid-area: chat;
   display: flex;
+  width: 100%;
   flex-direction: column;
-  gap: 1.5rem;
-  max-width: calc(680px + 40px);
-  margin: 4rem auto 0;
-  padding: 2rem 20px 0;
+  gap: var(--space-inset);
 }
 
-.wn::before {
+/* The cube (the live 3D one, components/cube). Hidden until the drop starts, so
+   nothing shows while the page scrolls down to it; then the whole canvas falls
+   from above the screen. The cube draws its own floor shadow and keeps it off
+   until it lands (weby.tsx). Its canvas has room above the cube, so it is
+   pulled up to line the cube's top up with the first bubble. */
+.weby-device {
+  grid-area: device;
+  width: 240px;
+  max-width: 100%;
+  margin-top: calc(var(--space-page) * -1);
+  opacity: 0;
+}
+
+.weby:not([data-stage="waiting"]) .weby-device {
+  animation: weby-drop 1000ms linear both;
+}
+
+/* Falls from above the screen, lands at 55%, and settles with two small bounces. */
+@keyframes weby-drop {
+  0% { opacity: 1; transform: translateY(-110vh) rotate(-6deg); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  55% { transform: translateY(0) rotate(0); animation-timing-function: cubic-bezier(0, .55, .45, 1); }
+  70% { transform: translateY(-22px); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  82% { transform: translateY(0); animation-timing-function: cubic-bezier(0, .55, .45, 1); }
+  91% { transform: translateY(-6px); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Compact, phone-sized bubbles like a messages app: tight padding, short line
+   height, 12px between bubbles, a 40px input. */
+/* The conversation: Weby's bubbles on the left in the muted fill, the
+   visitor's on the right in ink. Just bubbles, on the page.
+   It is a frame of fixed maximum height that scrolls: weby.tsx keeps it on the
+   newest message, and once older ones are out of view above, the top edge fades
+   and blurs them out (data-scrolled), so you can scroll up for them. */
+.weby-thread {
+  display: flex;
+  width: 100%;
+  max-height: min(360px, 45svh);
+  flex-direction: column;
+  gap: var(--space-group);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.weby-thread::-webkit-scrollbar { display: none; }
+.weby-thread:empty { display: none; }
+.weby-thread[data-scrolled] {
+  mask-image: linear-gradient(to bottom, transparent, #000 64px);
+}
+/* A blur over the top of the frame, strongest at the edge: it stays put while
+   the thread scrolls under it, and takes no room (the negative margin cancels
+   its height and the gap after it). */
+.weby-thread[data-scrolled]::before {
   content: "";
-  display: block;
-  margin-top: -2rem;
-  margin-bottom: 0.5rem;
-  border-top: 0.5px solid var(--border);
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  flex: none;
+  height: 48px;
+  margin-bottom: calc(-48px - var(--space-group));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  mask-image: linear-gradient(to bottom, #000, transparent);
+  pointer-events: none;
 }
 
-.wn-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+.weby-bubble {
+  max-width: 75%;
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 18px;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  letter-spacing: var(--body-tracking);
+  text-wrap: pretty;
+  animation: weby-pop var(--duration-considered) var(--ease-enter) both;
 }
 
-.wn-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  padding: 0.9rem 1rem;
-  border: 0.5px solid var(--border);
-  border-radius: 0.625rem;
-  background: rgba(255, 255, 255, 0.65);
-  transition: border-color 0.15s ease;
-}
-
-.wn-card:hover {
-  border-color: rgba(31, 92, 177, 0.35);
-}
-
-.wn-card--next {
-  grid-column: 2;
-  text-align: right;
-}
-
-.wn-label {
-  font-family: var(--font-pixel-square), monospace;
-  font-size: 0.6875rem;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--muted-fg);
-}
-
-.wn-title {
-  font-family: var(--font-serif);
-  font-size: 1.15rem;
-  line-height: 1.25;
+.weby-bubble-weby {
+  align-self: flex-start;
+  border-bottom-left-radius: 5px;
+  background: var(--surface-muted);
   color: var(--foreground);
 }
 
-.wn-card:hover .wn-title {
-  color: var(--accent);
+.weby-bubble-you {
+  align-self: flex-end;
+  border-bottom-right-radius: 5px;
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
 
-.wn-authors {
+@keyframes weby-pop {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+}
+
+/* The input: a pill with the send button inside it. */
+.weby-ask {
+  position: relative;
+  width: 100%;
+  animation: weby-pop var(--duration-considered) var(--ease-enter) both;
+}
+.weby-ask[hidden] { display: none; }
+
+/* A textarea that wraps and grows with what you type: one line is 40px, a pill;
+   longer questions grow it up to five lines (then it scrolls), with the send
+   button kept at the bottom right. weby.tsx sets --weby-input-h to fit the text. */
+.weby-input {
+  display: block;
+  width: 100%;
+  height: var(--weby-input-h, 40px);
+  max-height: 120px;
+  padding: 9px 44px 9px var(--space-inset);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-sm);
+  line-height: 20px;
+  resize: none;
+  overflow-y: auto;
+  scrollbar-width: none;
+  outline: none;
+  transition: border-color var(--duration-standard) var(--ease-standard);
+}
+.weby-input::-webkit-scrollbar { display: none; }
+.weby-input::placeholder { color: var(--text-muted); }
+.weby-input:focus { border-color: var(--border-strong); }
+
+/* iOS Safari zooms the page into any text field whose text is under 16px when
+   it is tapped. So on iOS the input is laid out 8/7 larger with 16px text and
+   scaled back down to 87.5%: it looks and measures exactly like the 14px field
+   above, while Safari sees 16px and leaves the page alone. The negative bottom
+   margin takes back the eighth of its height the scaling leaves empty.
+   (-webkit-touch-callout is supported only by WebKit on iOS.) */
+@supports (-webkit-touch-callout: none) {
+  .weby-input {
+    width: calc(100% / 0.875);
+    height: calc(var(--weby-input-h, 40px) / 0.875);
+    max-height: calc(120px / 0.875);
+    margin: 0 -14.2857% calc(min(var(--weby-input-h, 40px), 120px) * (1 - 1 / 0.875)) 0;
+    padding: calc(9px / 0.875) calc(44px / 0.875) calc(9px / 0.875) calc(var(--space-inset) / 0.875);
+    border-width: calc(1px / 0.875);
+    border-radius: calc(20px / 0.875);
+    font-size: 16px;
+    line-height: calc(20px / 0.875);
+    transform: scale(0.875);
+    transform-origin: 0 0;
+  }
+}
+
+.weby-send {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  cursor: pointer;
+  transition: opacity var(--duration-standard) var(--ease-standard);
+}
+.weby-send:disabled { cursor: default; opacity: 0.25; }
+
+/* The "wall" look (the default): a black section like the hero, with Hoot drawn
+   in LEDs straight on it (led-wall.tsx), no cube around him. The chat is centred
+   on the page and Hoot stands to its left, by his own messages, his feet on the
+   input's baseline.
+   Hoot lights up as the section comes into view instead of falling. */
+/* The chat is anchored low, its input a fixed distance above the section's foot,
+   so it stays put while the thread grows upward and older messages scroll. */
+.weby[data-look="wall"] {
+  align-items: flex-end;
+  padding-top: calc(56px + var(--space-stage));
+  padding-bottom: clamp(var(--space-stage), 20vh, 200px);
+  background: #000;
+}
+
+/* Hoot and the chat side by side, centred on the page as one group.
+   Bottom-aligned, so Hoot's box ends where the input does; .weby-wall then sinks
+   by the dark rows under his feet. */
+.weby[data-look="wall"] .weby-stage {
+  max-width: var(--page-max);
+  grid-template-areas: "hoot chat";
+  grid-template-columns: auto minmax(0, 440px);
+  justify-content: center;
+  justify-items: stretch;
+  align-items: end;
+  column-gap: var(--space-stage);
+}
+
+/* The owl fills only the middle of his canvas, from 30% to 70% across (the LED
+   area is its middle 80%, and he is columns 8 to 24 of 32); the rest is his
+   glow fading out. The canvas spills 30% of its width past his column on both
+   sides, so the column is exactly the owl: the group centres on what you see,
+   and the column gap is the gap between the owl and the chat. */
+.weby-hoot {
+  grid-area: hoot;
+  justify-self: start;
+  width: 260px;
+  margin-inline: calc(-0.3 * 260px);
+}
+
+.weby-wall {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  /* Hoot's feet are 22.9% of the canvas up from its bottom (measured from the
+     rendered panel: the LED area is the middle 80%, and he stands on row 26 of
+     32). A margin percentage is of the width, and the canvas is square, so this
+     puts his feet on the input's bottom edge at any size. */
+  margin-bottom: -22.9%;
+  opacity: 0;
+  transition: opacity var(--duration-expressive) var(--ease-standard);
+  /* The panel's grid of unlit dots is square; fade it out toward the edges so it
+     melts into the black rather than ending on a hard line. */
+  mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+}
+.weby:not([data-stage="waiting"]) .weby-wall { opacity: 1; }
+
+.weby[data-look="wall"] .weby-bubble-weby {
+  background: rgb(255 255 255 / 0.1);
+  color: var(--on-media);
+}
+.weby[data-look="wall"] .weby-bubble-you {
+  background: var(--on-media);
+  color: #111111;
+}
+.weby[data-look="wall"] .weby-input {
+  border-color: rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: none;
+  color: var(--on-media);
+}
+.weby[data-look="wall"] .weby-input::placeholder { color: rgb(255 255 255 / 0.5); }
+.weby[data-look="wall"] .weby-input:focus { border-color: rgb(255 255 255 / 0.32); }
+.weby[data-look="wall"] .weby-send { background: var(--on-media); color: #111111; }
+
+/* Phones: the thread takes the full width, and Hoot stands at the bottom left on
+   the input's baseline. */
+@media (max-width: 767px) {
+  .weby[data-look="wall"] { padding-inline: var(--space-group); }
+  /* The thread spans the full width; Hoot stands at the bottom left, under his
+     own messages like a sender's avatar, with the input to his right. */
+  .weby[data-look="wall"] .weby-stage {
+    grid-template-areas: "thread thread" "hoot ask";
+    grid-template-columns: 48px minmax(0, 1fr);
+    column-gap: var(--space-related);
+    /* Room for the sign over his head (the thinking dots, the envelope), which
+       rises about 35px above the input, to clear the last bubble. */
+    row-gap: calc(var(--space-page) + var(--space-inset));
+  }
+  .weby[data-look="wall"] .weby-chat { display: contents; }
+  .weby[data-look="wall"] .weby-thread { grid-area: thread; }
+  .weby[data-look="wall"] .weby-ask { grid-area: ask; }
+  /* The owl is only the middle of his canvas (the rest is his glow fading out),
+     so his column is about the owl's width and the canvas spills past it: left,
+     so the owl itself starts on the page's 12px edge (.weby clips the spill),
+     and right, behind the column gap. The negative top margin keeps him from
+     making the input's row taller: his box takes only the input's 40px. */
+  .weby-hoot {
+    justify-self: start;
+    width: 120px;
+    margin-top: calc(40px - 120px * 0.771);
+    margin-right: 0;
+    margin-left: -40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weby:not([data-stage="waiting"]) .weby-device {
+    animation: weby-fade var(--duration-considered) linear both;
+  }
+  .weby-wall { transition: none; }
+  .weby-bubble, .weby-ask { animation: none; }
+}
+@keyframes weby-fade { to { opacity: 1; } }
+
+/* ─── Pillars ───────────────────────────────────────────────────────────
+   Three cards under the hero: runtime, model routing, tools. Every colour,
+   space, radius and motion value is a foundation token, so the dark theme and
+   the density and corner switches carry through. */
+
+/* Its own space on both sides: it used to lean on the hero's bottom padding,
+   which now sits inside the hero's black and leaves the heading against its edge. */
+.pillars {
+  padding-block: var(--space-screen);
+}
+
+.pillars-inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+
+/* Two steps down from the hero's 36px, at the same weight, so the page reads as
+   one voice. Not the --h2 role, which is 18px and sized for app sections.
+   Left-aligned on the frame, with a second line below at the same size in the
+   muted ink, 4px under it so the two read as one statement; the cards stand
+   48px off as the next block. It stays inside the h2 so the heading and its gloss are announced
+   as one statement. */
+.pillars-title {
+  max-width: 36ch;
+  margin: 0 0 calc(var(--space-page) + var(--space-section));
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  text-align: left;
+  text-wrap: pretty;
+  color: var(--foreground);
+}
+
+.pillars-title-secondary {
+  display: block;
+  margin-top: var(--space-tight);
+  color: var(--text-muted);
+}
+
+/* Three columns on the page itself rather than three boxes: no fill, border,
+   radius, shadow or rule. The text starts flush with the frame so its left
+   edge lines up with the heading above. Stacked on narrow screens. */
+.pillars-grid {
+  display: grid;
+  gap: var(--space-block);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 768px) {
+  .pillars-grid {
+    column-gap: var(--space-page);
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.pillar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
+  flex-direction: column;
 }
 
-@media (max-width: 560px) {
-  .wn {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-
-  .wn-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .wn-card--next {
-    grid-column: auto;
-    text-align: left;
-  }
+/* The column's image: abstract light on black, cropped to 4:3 from the square
+   originals so the three sit on one line whatever each subject's shape. */
+.pillar-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  margin-bottom: var(--space-inset);
+  border-radius: var(--radius-container);
+  background: #000;
 }
 
-/* ─── Scrollbar ─────────────────────────────────────────────────────── */
-
-* {
-  border-color: var(--border);
-  scrollbar-color: #b5afa3 #efebe2;
-  scrollbar-width: thin;
+.pillar-label {
+  margin: 0;
+  font: var(--caption);
+  letter-spacing: var(--caption-tracking);
+  color: var(--text-muted);
 }
+
+/* An h3 in the outline, but kept on the --h2 look: --h3 is 16px, the same size as
+   this card's body text, which reads too weak here. */
+.pillar-title {
+  margin: var(--space-related) 0 0;
+  font: var(--h2);
+  letter-spacing: var(--h2-tracking);
+  color: var(--foreground);
+}
+
+.pillar-body {
+  margin: var(--space-related) 0 0;
+  font-size: var(--text-base);
+  line-height: var(--leading-read);
+  letter-spacing: var(--body-tracking);
+  text-wrap: pretty;
+  color: var(--text-secondary);
+}
+
