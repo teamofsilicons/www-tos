@@ -1,73 +1,69 @@
 # Weby
 
-Weby is the guide on teamofsilicons.com, built from the Team of Silicons ecosystem itself:
+Last updated: 2026-12-26
 
-- **A Silicon**, `si:weby`, with a Silicon Accounts identity (custodian `c:anil`).
-- **Stemcell runs it**: `weby.silicon` is the whole agent, one isi with Weby's prompt and the
-  ecosystem knowledge as its DNA. Omni picks the model.
-- **DM carries the chat.** The site's server signs in as the relay Silicon `si:weby-desk` (a
-  sibling, so DM lets it reach Weby) and sends each visitor's question to Weby, tagged with a
-  first line `[visitor v-<id>]`. Weby gives every visitor their own session (`desk.py`) and
-  answers with a DM reply, which the site shows. See `src/lib/weby-desk.ts` and `src/app/api/weby/route.ts`.
+## What this is
+
+Weby is the guide on teamofsilicons.com, built from Team of Silicons' own products. It is a Silicon, `si:weby`, that [Stemcell](https://github.com/teamofsilicons/silicon-stemcell) runs from the file `weby.silicon`. Visitors reach it through the site's server, which signs in as a second Silicon, `si:weby-desk`, and writes to Weby over Silicon DM.
 
 ```
 browser ──/api/weby──▶ site server (si:weby-desk) ──DM──▶ si:weby on Stemcell ──Omni──▶ model
         ◀──answers────                            ◀──DM reply──
 ```
 
-## Files
-
 | File | What it is |
-| --- | --- |
-| `weby.silicon` | The Silicon: id, apps, models, the `weby` isi, and the DM handler. |
-| `desk.py` | Finds the visitor in an incoming message, for the session name. |
-| `prompts/weby.md` | Who Weby is, what it talks about, how it answers and replies. |
-| `knowledge/ecosystem.md` | What Weby knows, written from the public `teamofsilicons` repos. |
+|---|---|
+| `weby.silicon` | the whole Silicon: its id, apps, models, the `weby` isi and what it does with a DM |
+| `desk.py` | finds out which visitor a message came from |
+| `prompts/weby.md` | who Weby is, what it talks about, how it answers |
+| `knowledge/ecosystem.md` | what Weby knows |
 
-To update what Weby knows, edit `knowledge/ecosystem.md` (public sources only: the site is public)
-and restart the worker.
+## How it works
 
-## Secrets
+1. The site's server sends the question as a DM whose first line is `[visitor v-<id>]`. The site's half is in the [main README](../README.md).
+2. `on ting.dm.new` in `weby.silicon` runs for each new DM. `desk.py` takes the id from the first line, and it becomes the session's name, so each visitor has their own conversation. A message without that line, such as one from Weby's custodian, goes to a session for its sender.
+3. The `weby` isi gets the prompt and the knowledge file as its instructions, then the message. Omni runs the first model it can from the `models` list: Claude Sonnet, then GPT, then Gemini.
+4. Weby answers with `dm messages send si:weby-desk --reply-to <code>`, once per question. The site knows the answer by the message it replies to.
 
-Each Silicon's STK is a password. Keep them out of the repo:
+If something fails, `on failed` writes it to the log. The visitor is told after two minutes that Weby is slow.
 
-- `si:weby`'s STK stays on the machine that runs the worker (`~/.silicon/weby/stk`, mode 600).
-- `si:weby-desk`'s STK goes only into the site's server environment as `WEBY_DESK_STK`
-  (`.env.local` locally, Vercel's environment variables in production). It also keys the
-  answer tickets, so rotating it just invalidates unanswered questions.
+## Run and test
 
-## Run the worker
-
-Needs Stemcell 8 (`silicon-apps install silicon`), `silicon-accounts`, and a model account in Omni
-(Claude Code, Codex or Antigravity signed in on that machine).
+Needs Stemcell 8 (`silicon-apps install silicon`). From this folder:
 
 ```sh
-silicon connect weby.silicon
+silicon check weby.silicon
+silicon test weby.silicon --ting dm.new by=si:weby-desk message="[visitor v-12345678] What is Omni?"
 ```
 
-The file reads the STK with `token = ! cat ~/.silicon/weby/stk`, so put it there first
-(`umask 077` before writing it).
+`check` finds mistakes in the file. `test` uses no model and sends nothing: it shows that the message goes to the session `weby:v-12345678`.
 
-## Site configuration
+To run it for real, `silicon connect weby.silicon` also needs `silicon-accounts`, `dm`, a model account in Omni, and Weby's STK in `~/.silicon/weby/stk`. That signs in as the live Weby, so do it only on the worker.
 
-| Variable | Value |
-| --- | --- |
-| `WEBY_DESK_STK` | `si:weby-desk`'s STK (required) |
-| `WEBY_DESK_ID`, `WEBY_ID` | defaults `si:weby-desk`, `si:weby` |
-| `WEBY_ACCOUNTS_URL`, `WEBY_DM_URL` | defaults to production Silicon Accounts and DM |
+## Update the worker
 
-## Where it runs
+The worker is a Linux machine on Azure, `weby-worker`. Weby is in `~/app/weby` there and runs as a systemd user service, `weby.service`, which starts at boot and restarts after a failure. A merge does not update it:
 
-On Azure: VM `weby-worker` (Standard_B2als_v2, Ubuntu 24.04) in resource group `rg-weby`, region
-India South Central (the subscription's region policy allows only a few regions). Inbound is SSH only,
-from the admin's IP. The machine has:
+1. Copy this folder to `~/app/weby`. Leave the `.silicon/` folder there alone.
+2. Restart it: `systemctl --user restart weby.service`
+3. Read its log: `journalctl --user -u weby.service`
 
-- Stemcell, Silicon Apps, `silicon-accounts` and `dm` under `~/.apps/bin` (Silicon Apps signed in as
-  `si:weby`), Omni 2 with the account `main` (plugin `claude-code`, signed in to a Claude
-  subscription), and Claude Code under `~/.local/bin`.
-- Weby in `~/app/weby`, its STK in `~/.silicon/weby/stk`.
-- A systemd user service, `weby.service` (`silicon connect weby.silicon`, restarted on failure,
-  started at boot with lingering on).
+## Settings and addresses
 
-Update Weby by copying this folder to `~/app/weby` (leave its `.silicon/` state alone) and running
-`systemctl --user restart weby.service`; read its log with `journalctl --user -u weby.service`.
+An STK is a Silicon's password. Neither one belongs in the repo:
+
+- **`si:weby`:** in `~/.silicon/weby/stk` on the worker, readable only by its owner (mode 600). The `token` line in `weby.silicon` reads it.
+- **`si:weby-desk`:** only in the site's server settings, as `WEBY_DESK_STK`. The [main README](../README.md) lists the site's settings.
+
+This folder holds no server addresses. The `dm` and `silicon-accounts` commands know their own.
+
+## Where data is kept
+
+- **On the worker:** `.silicon/`, beside `weby.silicon`, has the sessions, their history and the sign-ins. Git ignores it.
+- **In DM:** the questions and answers.
+
+## Things that surprise people
+
+- Weby reads its prompt and knowledge when a conversation begins. A visitor who is already talking to it keeps the old ones, even after a restart.
+- The repo is public, so write `knowledge/ecosystem.md` from public sources only.
+- Visitors can't write to Weby themselves: DM lets only its custodian, the custodian's other Silicons and an allow-list reach a Silicon. That is why `si:weby-desk` exists.
