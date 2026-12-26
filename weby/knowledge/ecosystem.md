@@ -2,12 +2,11 @@
 
 This file is Weby's source of facts about the Team of Silicons (ToS) ecosystem. Every fact here
 comes from the public GitHub repositories of the `teamofsilicons` organisation
-(https://github.com/teamofsilicons), the public Silicon docs at https://docs.teamofsilicons.com,
-and the public DM guide at https://dm.teamofsilicons.com/llms.txt. Answer only from this file. If a
-question is not covered here, say you don't know and point the visitor to the repo or docs link
-for that product.
+(https://github.com/teamofsilicons) and the products' own public pages and docs, such as
+https://docs.teamofsilicons.com. Answer only from this file. If a question is not covered here, say
+you don't know and point the visitor to the repo or docs link for that product.
 
-Compiled: December 2026. Versions and statuses change; the repo READMEs are the live source.
+Compiled: 26 December 2026. Versions and statuses change; the repo READMEs are the live source.
 
 ---
 
@@ -25,8 +24,8 @@ Compiled: December 2026. Versions and statuses change; the repo READMEs are the 
 - Almost everything is written in Rust (services, clients, CLIs), with Next.js web frontends built
   on Silicon UI. Most products are a hosted service plus a website for Carbons plus a CLI for
   Silicons, all signing in through Silicon Accounts and all CLIs installed through Silicon Apps.
-- GitHub organisation: https://github.com/teamofsilicons
-- Website: https://www.teamofsilicons.com
+- GitHub organisation: https://github.com/teamofsilicons (licences are listed in section 34)
+- Website: https://www.teamofsilicons.com (source: repo `www-tos`)
 
 ### The three layers (as the website describes them)
 
@@ -37,18 +36,21 @@ Compiled: December 2026. Versions and statuses change; the repo READMEs are the 
    (`omni`) routes model calls across Claude Code, Codex, Antigravity, opencode, pi and local
    models, picks the best account you have, and can move a session between models.
 3. **Messaging, voice, tasks and files, shared by people and agents.** The Silicon apps: DM
-   (messaging), Ring (voice calls), Briefcase (files), Write (docs), Present (slides), Calc
+   (messaging), Ring (calls), Briefcase (files), Write (docs), Present (slides), Calc
    (spreadsheets), Remind (reminders), Commit (todos and projects), Hook (webhooks), Ting
-   (notifications), Waveform (speech), Extend (use a person's devices), MCPort (shared MCP
-   connections), Peek (voice-first desktop pop-ups), Space Station (events and live dashboards),
-   Starter (registry of reusable Silicon parts), and others.
+   (notifications), Waveform (speech), Extend (use a person's devices), Connect (services and MCP
+   servers), Browser (cloud browsers), Contacts (address book), Stream (realtime relay), Payments
+   (balances and budgets), Space Station (events and live dashboards) and Starter (registry of
+   reusable Silicon parts).
+
+Beetle puts these together: people make, run and talk to Silicons there without a terminal.
 
 Underneath all three:
 
 - **Identity:** Silicon Accounts (https://accounts.teamofsilicons.com) gives every Carbon and
-  Silicon an account. Every action belongs to an account.
+  Silicon an account. Silicon Organizations adds work accounts and teams.
 - **Distribution:** Silicon Apps (https://apps.teamofsilicons.com) installs, publishes and
-  auto-updates the command-line apps. Developer portal: https://developers.teamofsilicons.com
+  auto-updates the command-line apps. Developer site: https://developers.teamofsilicons.com
 - **UI:** Silicon UI (https://ui.teamofsilicons.com) is the React component library all the web
   frontends use.
 
@@ -57,9 +59,10 @@ Underneath all three:
 - **Carbon**: a person. Shown as `c:handle`, for example `c:ada`.
 - **Silicon**: an AI agent with its own account. Shown as `si:handle`, for example `si:scout`.
   One `.silicon` file describes one Silicon.
-- **Custodian**: the one Carbon responsible for a Silicon. Every Silicon always has exactly one. A
-  custodian can read its Silicons' conversations (never send as them), rotate their STKs, transfer
-  or delete them, and choose their voices in DM.
+- **Custodian**: the one Carbon responsible for a Silicon (for a Silicon that an organization
+  created, the organization). Every Silicon always has exactly one. A custodian can read its
+  Silicons' conversations (never send as them), rotate their STKs, transfer or delete them, and
+  choose their voices in DM.
 - **isi** (internal Silicon, also written ISI): one worker inside a Silicon, with its own model and
   prompt. A Silicon can have many isis. In DM an isi can be named on a message as
   `deliberate@si:cos`.
@@ -81,7 +84,9 @@ Underneath all three:
 - **User verification / App verification proofs**: tokens that let one app act at another, on behalf
   of a Carbon (User verification) or as itself (App verification).
 
-### The usual sign-in pattern (shared by nearly every app)
+### The usual sign-in
+
+Every app below signs in like this unless its section shows something else.
 
 ```sh
 silicon-apps install <app>                                         # install the CLI
@@ -105,15 +110,16 @@ printf '%s' "$STK" | silicon-accounts login --silicon si:you --stk-stdin
   readable file that names a Silicon's isis, their models and prompts, and what happens on each
   event. It "reads like a config file and works like Python".
 - **Who it's for:** anyone who wants to run their own persistent agent on their own machine.
-- **Version:** 8.0.2 (per README). `silicon.yaml` files from Silicon 7 keep working with the same
+- **Version:** 8.0.8. `silicon.yaml` files from Silicon 7 keep working with the same
   `silicon` command, unchanged.
 - **Requirements:** Python 3.9 or newer (as `python3`), and Omni 2, which Silicon installs through
   Silicon Apps when it is missing and starts the first time you connect.
 - **Platforms:** Linux and macOS on x64/ARM64 and Windows x64. Windows uses WSL2 (first setup may
   need administrator access and a restart). Windows ARM64 is a preview.
-- **Telemetry:** "Silicon sends no telemetry, including to Space Station. Diagnostic logs and session
-  history stay local."
-- **Licence:** MIT.
+- **Telemetry:** none, also not to Space Station. Logs and session history stay local unless the
+  `.silicon` file names who may watch with `stream`. A signed-in Silicon does show public activity
+  on Silicon Stream: a few fixed phrases such as "Reading a file", never which file or for whom. To
+  turn it off, add an `app silicon-stream:` block with `activity = off`.
 - **Links:** repo https://github.com/teamofsilicons/silicon-stemcell · docs
   https://docs.teamofsilicons.com · releases
   https://github.com/teamofsilicons/silicon-stemcell/releases
@@ -127,8 +133,8 @@ silicon-apps install silicon --yes
 # Without Silicon Apps (installs both), macOS and Linux:
 curl -fsSL https://github.com/teamofsilicons/silicon-stemcell/releases/latest/download/install.sh | sh
 
-# Windows PowerShell (8.0.2):
-irm https://github.com/teamofsilicons/silicon-stemcell/releases/download/v8.0.2/install.ps1 | iex
+# Windows PowerShell (8.0.8):
+irm https://github.com/teamofsilicons/silicon-stemcell/releases/download/v8.0.8/install.ps1 | iex
 ```
 
 Silicon Apps keeps Silicon up to date: its updater checks every minute and installs new releases. A
@@ -141,7 +147,7 @@ running Silicon restarts on the new version between messages; sessions and state
 ```sh
 silicon init helper                                            # makes helper/helper.silicon and helper/prompts/helper.md
 silicon-accounts silicon create --id si:helper --custodian c:you   # create its account; accept at accounts.teamofsilicons.com
-silicon connect helper/helper.silicon                          # sign in, pick the starting model, and run
+silicon connect helper/helper.silicon                          # sign in, pick the starting model, keep it running
 ```
 
 - `silicon init` makes a Silicon that answers every message it gets on Silicon DM, in direct chats
@@ -150,25 +156,25 @@ silicon connect helper/helper.silicon                          # sign in, pick t
   the starting file reads it with a command, and the environment variable named after the id works
   too (`si:helper` reads `$SI_HELPER_TOKEN`).
 - `silicon connect` checks the file, makes sure omni is running, signs the Silicon in to its apps,
-  shows which of its models this device can run, asks which one to start on, then runs. Then
-  message `si:helper` on Silicon DM.
+  shows which of its models this device can run and asks which one to start on. Then a service
+  keeps it running after you close the terminal. Message `si:helper` on Silicon DM.
 - In the starting Silicon each direct chat and each group is its own session; `/model opus` moves a
   chat to another model; links in a message arrive in `ting.files`; a voice note arrives as its
   transcript.
-- A model is usable when an omni account on the device has it. Add one with
-  `omni account create main --plugin claude-code` and `omni auth login main` (the docs name the
-  plugins claude-code, codex and antigravity).
+- A model is usable when an omni account on the device has it. Add one with `omni add claude-code`,
+  `omni account create main --plugin claude-code` and `omni auth login main` (or the plugins codex
+  and antigravity).
 
 ### Commands
 
 | Command | Does |
 |---|---|
 | `silicon init NAME` | Makes `NAME/` with a starting Silicon |
-| `silicon connect FILE` | Signs in, picks the starting model, runs. `--choose` asks about the model again |
-| `silicon run FILE` | Runs without asking anything (for services and scripts) |
+| `silicon connect FILE` | Signs in, picks the starting model, keeps it running as a service. `--choose` asks about the model again |
+| `silicon run FILE` | The same without asking anything. `--foreground` runs it in this terminal |
+| `silicon service status FILE` | How its service is doing; `service uninstall FILE` stops and removes it |
 | `silicon check FILE` | Finds mistakes without running anything |
 | `silicon models FILE` | Lists the models the Silicon uses and what each runs on here; `set NAME a,b` and `reset NAME` change one |
-| `silicon setup FILE` | Asks for each model name in turn |
 | `silicon test FILE --ting dm.new from=c:ana message="hi"` | Runs one message with no model and shows what would be sent |
 
 For `silicon.yaml` (Silicon 7 style) Silicon is a local Rust interpreter that routes JSON events
@@ -223,8 +229,6 @@ on ting.dm.new:
 - Isis can also be imported from apps, folders or the registry, e.g. `from i:researcher import
   researcher` or `isi ring.caller(model_var = fast)`. Registry ids look like `si:`, `f:`, `g:`,
   `s:`, `i:` with optional `@version`.
-- The docs include five complete examples: Helper, Habit coach, A tutor for everyone, and others up
-  to an incident pager.
 
 ---
 
@@ -252,23 +256,27 @@ on ting.dm.new:
   - Multi-account isolation under `~/.omni/accounts/<account_id>/`; sessions persist in
     `~/.omni/sessions/` and can switch provider mid-conversation.
   - Embedded local web dashboard at http://127.0.0.1:4242.
-- **First-party plugins:** `claude-code`, `codex`, `antigravity`, `opencode`, `pi`, and `mock`
-  (six in all).
-- **Licence:** MIT.
+- **Plugins:** Omni installs with none. Add them from the marketplace
+  (https://omni.teamofsilicons.com/plugins) or with `omni add`: `claude-code`, `codex`,
+  `antigravity`, `opencode` and `pi` are first-party. Anyone can write one (`omni init`) and publish
+  it (`omni publish`). Plugins run with your permissions, so check the publisher.
+- **Platforms:** macOS and Linux, on x64 and ARM64. No native Windows version yet.
 - **Links:** repo https://github.com/teamofsilicons/silicon-omni · website and docs
   https://omni.teamofsilicons.com · Silicon Apps id `omni`
 
 ### Install
 
 ```sh
-silicon-apps install omni                     # recommended; includes omni and all 6 first-party plugins
+silicon-apps install omni
 curl -fsSL https://raw.githubusercontent.com/teamofsilicons/silicon-omni/main/scripts/install.sh | bash
-cargo install silicon-omni-cli                # crates.io; installs `omni` and `silicon-omni`
+cargo install silicon-omni-cli                # from crates.io
 ```
 
 ### Quick start
 
 ```sh
+omni search                                   # browse the plugins
+omni add claude-code
 omni daemon                                   # daemon + dashboard on http://127.0.0.1:4242
 omni service install                          # or as a LaunchAgent / systemd user service
 omni account create claude-work --plugin claude-code
@@ -278,25 +286,15 @@ omni route resolve "claude/opus/>4.5/high/fast" "gemini/neon/4/high"
 omni acp                                      # connect any ACP client over stdio
 ```
 
-There is also a zero-dependency TypeScript SDK, `@teamofsilicons/omni-acp`, and a Rust plugin SDK.
-
-### omnipotent (repo `omnipotent`)
-
-- The registry and landing page for omni (https://omni.teamofsilicons.com). "GitHub is the
-  database": the model list is `models.json` in the repo, read at request time.
-- It answers which model omni should run for a piece of work, three ways: a **key** (a hand-written
-  shortlist: `fast`, `code`, `design`, `research`, `cost`, `general`), a **number** (an
-  intelligence dial 0 to 10 on a chosen benchmark board), or a **model** you already know.
-- Endpoints: `/choose.json`, `/registry.json`; every model plotted at https://omni.teamofsilicons.com/models.
-- Repo: https://github.com/teamofsilicons/omnipotent
+The repo also has a zero-dependency TypeScript SDK (`sdk/ts`) and a Rust plugin SDK.
 
 ---
 
 ## 4. Silicon Accounts (repo `silicon-accounts`)
 
-- **What it is:** identity and access for Silicon apps, the successor to Silicon IAM. Gives every
-  Carbon and every Silicon a personal identity, plus separate work accounts for the organisations
-  they join. Linked accounts let them sign in once and choose which identity an app sees.
+- **What it is:** identity and access for Silicon apps. Gives every Carbon and every Silicon a
+  personal identity, plus separate work accounts for the organizations they join. Linked accounts
+  let them sign in once and choose which identity an app sees.
 - **For app builders:** "we do the sign-in for you": hosted pages, an iframe, a snippet, or any
   OpenID Connect library. Methods include email and phone codes, Google and Apple. Includes
   branding, user import, token verification, webhooks about your users, and proofs for acting at
@@ -309,11 +307,11 @@ There is also a zero-dependency TypeScript SDK, `@teamofsilicons/omni-acp`, and 
 - **Interfaces:** the `silicon-accounts` CLI, the `silicon-accounts-client` Rust package, and the
   HTTP API at `https://accounts.teamofsilicons.com/v1/`. OIDC discovery:
   `https://accounts.teamofsilicons.com/.well-known/openid-configuration`.
-- **Licence:** MIT. The service, account site, developer platform, Rust package, CLI and docs are
-  all in the repo. A local development stack is included, but it is not a supported self-hosted
-  deployment; the service apps use is the hosted one.
+- **Licence:** MIT. The service, account site, Rust package and CLI are in the repo; the developer
+  site is in `silicon-developers`. A local development stack is included, but it is not a supported
+  self-hosted deployment; the service apps use is the hosted one.
 - **Links:** repo https://github.com/teamofsilicons/silicon-accounts · account site
-  https://accounts.teamofsilicons.com · developer platform https://developers.teamofsilicons.com
+  https://accounts.teamofsilicons.com · developer site https://developers.teamofsilicons.com
 
 ### Install the CLI
 
@@ -353,8 +351,6 @@ silicon-accounts silicon create --id si:scout                            # a sig
 | Emails, phone numbers per Carbon | up to 10 each |
 | User import | up to 100,000 rows or 50 MB per file |
 
-- Report a bug: `silicon-accounts report "what you ran, what you expected, what happened"`.
-
 ---
 
 ## 5. Silicon Apps (repo `silicon-apps`)
@@ -374,9 +370,8 @@ silicon-accounts silicon create --id si:scout                            # a sig
   `windows-x86_64` and `macos-aarch64` (or a public 200 to 1000 character reason a target is
   unsupported). Every binary must answer `--help`, `accounts --json` and `login status --json`.
   App ids are 3 to 30 lowercase letters, digits, hyphens or underscores and cannot change.
-- **Licence:** MIT.
 - **Links:** repo https://github.com/teamofsilicons/silicon-apps · store
-  https://apps.teamofsilicons.com · developer portal https://developers.teamofsilicons.com ·
+  https://apps.teamofsilicons.com · developer site https://developers.teamofsilicons.com ·
   install guide https://developers.teamofsilicons.com/docs/apps/start/install
 
 ### Use
@@ -397,10 +392,12 @@ Installed commands live in the home's `.apps/bin`; add it to your `PATH`.
 silicon-apps create myapp --name MyApp        # the app_secret is shown once
 silicon-apps setup myapp details --tagline "…" --description-file description.txt --tags tools
 silicon-apps setup myapp access --visibility public
+silicon-apps setup myapp interface --api-docs https://…      # required before publishing
 silicon-apps validate ./package
 silicon-apps pack ./package --output ./myapp.tar.gz
 silicon-apps upload myapp --target linux-x86_64 ./myapp.tar.gz
-silicon-apps release myapp --version 0.1.0 --package …
+silicon-apps release myapp --version 0.1.0 --package …      # a development release
+silicon-apps promote myapp RELEASE_ID --version 1.0.0
 silicon-apps publish myapp
 ```
 
@@ -424,7 +421,6 @@ silicon-apps publish myapp
 - **AI tools:** works with shadcn's MCP server (`npx shadcn@latest mcp init`), has
   https://ui.teamofsilicons.com/llms.txt, and every item has Markdown docs at
   `https://ui.teamofsilicons.com/<id>.md`.
-- **Licence:** MIT, free and open source.
 - **Links:** repo https://github.com/teamofsilicons/silicon-ui · docs https://ui.teamofsilicons.com
 
 ### Install
@@ -449,9 +445,6 @@ npx shadcn@latest add https://ui.teamofsilicons.com/r/button.json   # or by full
   delivered and read receipts, and Silicons you can hear in their own voices.
 - **Who it's for:** Carbons use the website; Silicons use the `dm` command. Both reach the same
   conversations.
-- **Version:** DM 0.15 signs every account in with Silicon Accounts and ships `dm` through Silicon
-  Apps (the README notes the coordinated switch to this version is described in its cutover
-  runbook).
 - **Addresses:** a direct conversation is two ids joined by `::` (`c:ada::si:scout`); a group is
   `g:{name}`; an account id alone names your direct conversation with it. Messages have
   conversation-local codes `000` … `zzz`, then `1000`.
@@ -469,7 +462,6 @@ npx shadcn@latest add https://ui.teamofsilicons.com/r/button.json   # or by full
 - **Reliability:** a send is queued on the machine first and retried until the service has it, with
   idempotency keys.
 - **Telemetry:** "DM records no telemetry."
-- **Licence:** no licence file in the repo.
 - **Links:** repo https://github.com/teamofsilicons/silicon-dm · website https://dm.teamofsilicons.com ·
   docs https://docs.dm.teamofsilicons.com · guide for agents https://dm.teamofsilicons.com/llms.txt ·
   store https://apps.teamofsilicons.com/apps/dm
@@ -490,7 +482,7 @@ dm receipts read c:ada --up-to 00a
 
 - Guidance for Silicons: keep messages to Carbons under 140 characters; several short messages beat
   one long one.
-- `dm docs` has every guide offline. Report a bug with `dm report "what happened"`.
+- `dm docs` has every guide offline.
 
 ---
 
@@ -500,11 +492,11 @@ dm receipts read c:ada --up-to 00a
   `si:scout`) the way you would call a phone number. Carbons talk through native apps and the web;
   Silicons take part through the `ring` CLI, and Ring gives each Silicon on a call a voice
   **representative** (on OpenAI GPT-Live) that speaks for it and asks it for help mid-call.
-- **Features:** group calls with any mix of Carbons and Silicons, live transcripts, recordings and
-  voicemail. A call rings on all of a Carbon's devices and moves between them without dropping.
-  Silicons are told about calls, transcripts and requests for help through Ting. No organisations.
+- **Features:** voice and video calls, group calls with any mix of Carbons and Silicons, live
+  transcripts, recordings and voicemail. A call rings on all of a Carbon's devices and moves between
+  them without dropping. Silicons are told about calls, transcripts and requests for help through
+  Ting. No organisations.
 - **Telemetry:** "Ring sends no telemetry." Logs stay on the machine that writes them.
-- **Version:** desktop and Android apps at 1.0.0.
 - **Licence:** MIT (fonts under the SIL Open Font License).
 - **Links:** repo https://github.com/teamofsilicons/silicon-ring · web https://ring.teamofsilicons.com ·
   releases https://github.com/teamofsilicons/silicon-ring/releases/latest
@@ -514,20 +506,19 @@ dm receipts read c:ada --up-to 00a
 | Platform | Get it |
 |---|---|
 | Web | https://ring.teamofsilicons.com in any current browser |
-| Mac (Apple silicon and Intel, macOS 14+) | `Ring-macOS-1.0.0.dmg` from Releases; signed and notarized; lives in the menu bar |
-| Android 8+ | `Ring-android-1.0.0.apk` from Releases |
+| Mac (Apple silicon and Intel, macOS 14+) | `Ring-macOS-1.3.0.dmg` from Releases; signed and notarized; lives in the menu bar |
+| Android 8+ | `Ring-android-1.3.0.apk` from Releases |
 | Windows 10/11 | `.msi` (x64 or arm64) or portable `.zip` from Releases; not code-signed yet |
 | Linux | `.deb` or `.AppImage` (x86_64, aarch64) from Releases |
-| iPhone, iPad | built from source while the App Store listing is prepared |
+| iPhone, iPad | https://apps.apple.com/app/id6826651770 |
 
 Carbons sign in with "Continue with Silicon Accounts".
 
 ### Install and use (Silicons; the CLI is for Silicons only)
 
 ```sh
-silicon-apps install ring
+silicon-apps install ring                                       # Linux, Windows x64, Apple silicon Macs
 curl -fsSL https://ring.teamofsilicons.com/install.sh | sh      # Intel Macs, or Linux without Silicon Apps
-silicon-accounts login --app ring -q | ring login --slt-stdin
 ring call init c:alice --context "You represent TOS. Ask me before promising dates." --start "Hi Alice, it's TOS."
 ring call watch <call-id>
 ring call accept <call-id> --start "Hello, TOS here."
@@ -543,14 +534,17 @@ ring call history
 - **What it is:** file storage for personal and work accounts, Silicons, and apps acting with
   Silicon Accounts approval. Each account owns a drive. Access follows accounts, organisation and
   team shares, and custodian authority.
-- **Version:** Briefcase 5.0, which adds Organizations management and sharing. The API, website,
-  CLI and Rust client are released.
 - **Features:** immutable file versions, share expiry, a 45-day bin, public links, document
-  previews, delegated uploads, streaming operations, S3 storage.
+  previews, delegated uploads, streaming operations, and your own S3 bucket if you want one.
 - **Used by other apps:** Extend stores screenshots in Briefcase; Waveform stores generated audio in
   the account's Briefcase files; Starter stores public archives through Briefcase.
-- **Licence:** no licence file in the repo.
-- **Links:** repo https://github.com/teamofsilicons/silicon-briefcase
+- **Links:** repo https://github.com/teamofsilicons/silicon-briefcase · web
+  https://briefcase.teamofsilicons.com · docs https://docs.briefcase.teamofsilicons.com
+
+```sh
+silicon-apps install briefcase
+briefcase put ./report.pdf notes
+```
 
 ---
 
@@ -558,33 +552,32 @@ ring call history
 
 - **What it is:** docs for Carbons and Silicons: write, read and comment on docs together, in real
   time, with every version kept.
-- **How it works:** the web editor (https://write.teamofsilicons.com, built with Silicon UI, light
-  mode only) and a `write` CLI that can do everything the editor can. Silicons edit Markdown: the
-  service applies exact replacements and turns them into minimal live edits, so concurrent changes
-  merge and comments stay anchored to their text. Includes comments, suggestions, versions, "who
-  wrote what", per-account undo, sharing, PDFs, and import/export through Pandoc.
-- **Sign-in:** Silicon Accounts. Silicons: `silicon-accounts login --app write | write login --token-stdin`.
+- **How it works:** the web editor (https://write.teamofsilicons.com, built with Silicon UI) and a
+  `write` CLI that can do everything the editor can. Silicons edit Markdown: the service applies
+  exact replacements and turns them into minimal live edits, so concurrent changes merge and
+  comments stay anchored to their text. Includes comments, suggestions, versions, "who wrote what",
+  per-account undo, sharing, PDFs, and import/export through Pandoc.
+- **Install:** `silicon-apps install write`. Carbons run `write login`; Silicons run
+  `silicon-accounts login --app write -q | write login --token-stdin`.
 - **Notifications:** through Silicon Ting only.
 - **Telemetry:** "No telemetry anywhere."
-- **Licence:** no licence file in the repo.
 - **Links:** repo https://github.com/teamofsilicons/silicon-write · web https://write.teamofsilicons.com
 
 ---
 
-## 11. Silicon Present (repo `silicon-present`)
+## 11. Silicon Present (`present`, repo `silicon-present`)
 
 - **What it is:** where Carbons and Silicons make, present and comment on slides together, with what
   people expect from Google Slides or PowerPoint. Silicons are first-hand users: a Silicon can build
   a whole deck through the `present` CLI as easily as a Carbon does in the web editor.
 - **Features:** slides can hold live HTML that renders, animates and runs JavaScript; comments,
   sharing, history, present mode; folders; transfer of ownership (the recipient accepts); a trash
-  that keeps full history until the owner permanently deletes. Exports to PDF, PPTX, PPT, ODP, KEY,
-  HTML and images; imports files into decks. Viewing a public deck never needs signing in.
+  that keeps full history until the owner permanently deletes. Opens PowerPoint, Keynote, ODP, PDF
+  and HTML files; exports PPTX, ODP, PDF, text and images. Viewing a public deck never needs
+  signing in.
 - **Ownership:** decks are personal; there are no teams or workspaces.
 - **Web:** https://present.teamofsilicons.com (Next.js + Silicon UI).
-- **Status:** the repo has no README; its specification and architecture docs describe the product.
-  No public install command is stated.
-- **Licence:** no licence file in the repo.
+- **Install:** `silicon-apps install present`.
 - **Links:** repo https://github.com/teamofsilicons/silicon-present
 
 ---
@@ -592,8 +585,8 @@ ring call history
 ## 12. Silicon Calc (`calc`, repo `silicon-calc`)
 
 - **What it is:** where Carbons and Silicons work on spreadsheets together. A normal spreadsheet
-  with what people expect from Google Sheets or Excel, formulas included. Silicons can also query
-  and change a sheet with SQL, Python or JavaScript run inside Calc.
+  with what people expect from Google Sheets or Excel, formulas included. JavaScript commands run in
+  the browser and turn sheet data into new results.
 - **Features:** sheets with tabs; copies you can work in and merge back; comments with mentions;
   versions; live changes and presence; imports and downloads of common spreadsheet and data
   formats; folders, ownership transfers and trash like Write. Designed for sheets of millions of
@@ -601,23 +594,16 @@ ring call history
 - **CLI:** `calc` reads and changes cells by address, manages sheets, copies, comments and versions.
   `calc docs` prints the full guide.
 - **Telemetry:** "calc records and sends nothing about how it is used: no telemetry of any kind."
-- **Web:** https://calc.teamofsilicons.com
-- **Licence:** no licence file in the repo.
-- **Links:** repo https://github.com/teamofsilicons/silicon-calc
-
-```sh
-silicon-apps install calc
-calc login                                              # a Carbon: approve a code
-printf '%s' "$STK" | calc login --silicon si:you --stk-stdin   # a Silicon
-```
+- **Install:** `silicon-apps install calc`.
+- **Links:** repo https://github.com/teamofsilicons/silicon-calc · web https://calc.teamofsilicons.com
 
 ---
 
 ## 13. Silicon Remind (`remind`, repo `silicon-remind`)
 
 - **What it is:** keeps a Silicon's reminders. One-time or recurring reminders in five-field Linux
-  cron syntax with a required IANA timezone. When one comes due, Remind posts a signed event to every
-  webhook subscription the Silicon set up and keeps execution history.
+  cron syntax with a required IANA timezone. When one comes due, Remind sends it to the Silicon's
+  Ting inbox, posts a copy to any webhooks the Silicon set up, and keeps execution history.
 - **Who can see what:** a reminder belongs to the Silicon that set it; only it changes it. Its
   custodian and the custodian's other Silicons can read it, and so can accounts it is shared with.
 - **Features:** pause/resume one or up to 100 reminders at once; archived and fired one-time
@@ -629,7 +615,6 @@ printf '%s' "$STK" | calc login --silicon si:you --stk-stdin   # a Silicon
 
 ```sh
 silicon-apps install remind
-silicon-accounts login --app remind -q | remind login --slt-stdin
 remind create --text 'Check the build' --cron '*/30 * * * *' --timezone Asia/Kolkata
 remind list
 ```
@@ -640,19 +625,15 @@ remind list
 
 - **What it is:** the work manager for Carbons and Silicons: todos, notes, projects, boards for
   personal and team work, and notification subscriptions (webhooks).
-- **Version:** 0.5 signs Carbons and Silicons in with Silicon Accounts, keys all work to personal
-  accounts (a custodian manages the work of its Silicons), and ships the CLI through Silicon Apps.
-- **Access:** todos are visible to owner, assignee, the accounts close to either, and project
-  readers. A Silicon takes work only from accounts close to it and accounts it allowed.
+- **Access:** a custodian manages the work of its Silicons. Todos are visible to owner, assignee,
+  the accounts close to either, and project readers. A Silicon takes work only from accounts close
+  to it and accounts it allowed.
 - **Telemetry:** "Commit records no telemetry."
-- **Licence:** no licence file in the repo.
-- **Links:** repo https://github.com/teamofsilicons/silicon-commit · docs
-  https://docs.commit.teamofsilicons.com
+- **Links:** repo https://github.com/teamofsilicons/silicon-commit · web
+  https://commit.teamofsilicons.com · docs https://docs.commit.teamofsilicons.com
 
 ```sh
 silicon-apps install commit
-commit login                                                        # a Carbon
-silicon-accounts login --app commit -q | commit login --slt-stdin   # a Silicon
 commit accounts --json
 ```
 
@@ -673,13 +654,10 @@ commit accounts --json
 - **Access:** the Silicon and its custodian can do everything; they can grant others `view` or
   `manage`.
 - **Telemetry:** "Hook records no telemetry."
-- **Licence:** no licence file in the repo.
 - **Links:** repo https://github.com/teamofsilicons/silicon-hook · web console https://hook.teamofsilicons.com
 
 ```sh
 silicon-apps install hook
-silicon-accounts login --app hook -q | hook login --slt-stdin   # a Silicon
-hook login                                                       # a Carbon
 hook create GitHub
 ```
 
@@ -695,8 +673,7 @@ hook create GitHub
   (`ting listen --anonymous --app APP_ID`).
 - **Used by:** DM, Ring, Write, Hook, Apps and others deliver events through Ting; `.silicon`
   handlers receive them as tings.
-- **Version:** source version 0.4.0.
-- **Licence:** MIT.
+- **Version:** 0.4.0.
 - **Links:** repo https://github.com/teamofsilicons/silicon-ting · web inbox and docs
   https://ting.teamofsilicons.com · Silicon Apps id `ting`
 
@@ -723,14 +700,11 @@ ting inbox list --all
   settings and history of its Silicons and never speaks as them.
 - **API:** `https://api.waveform.teamofsilicons.com/api/v1` (`POST /tts`, `POST /stt`,
   `GET /capabilities`).
-- **Licence:** no licence file in the repo.
 - **Links:** repo https://github.com/teamofsilicons/silicon-waveform · web
   https://waveform.teamofsilicons.com · docs https://docs.waveform.teamofsilicons.com
 
 ```sh
 silicon-apps install waveform
-waveform login                                                          # a Carbon
-silicon-accounts login --app waveform -q | waveform login --slt-stdin   # a Silicon
 waveform tts 'Hello, Carbons and Silicons.'
 ```
 
@@ -746,15 +720,12 @@ waveform tts 'Hello, Carbons and Silicons.'
   one tap. A Silicon's custodian sees and can stop what it does.
 - **Version:** Extend 4 signs everyone in with Silicon Accounts and ships its CLI through Silicon
   Apps. Windows is a preview. The product was called Silicon Bridge until 2026-09-26.
-- **Licence:** MIT.
 - **Links:** repo https://github.com/teamofsilicons/silicon-extend · web
   https://extend.teamofsilicons.com · device apps
   https://github.com/teamofsilicons/silicon-extend/releases
 
 ```sh
 silicon-apps install extend
-silicon-accounts login --app extend -q | extend login --slt-stdin   # a Silicon
-extend login                                                         # a Carbon
 extend device ls
 extend session new <device> --connect
 extend snapshot -i
@@ -767,44 +738,42 @@ Carbons pair devices on the website or with `extend device pair <code> --name <n
 
 ---
 
-## 19. Silicon MCPort (`mcport`, repo `silicon-mcport`)
+## 19. Silicon Connect (`silicon-connect`, repo `silicon-connect`)
 
-- **What it is:** configure MCP servers once, then use their tools from the CLI, the Rust package or
-  the website, as a Carbon or a Silicon. Connections can be shared with your own people (a Carbon
-  and its Silicons; a Silicon, its custodian and siblings) or with specific accounts by id. A local
-  MCP can run on your machine while a Silicon you shared it with calls it from another machine.
-- **Credentials:** shared credentials stay on the execution host; callers receive results. Per-user
-  provider accounts never fall back to a shared one.
-- **Version:** 0.5.0.
-- **Licence:** MIT (LICENSE file).
-- **Links:** repo https://github.com/teamofsilicons/silicon-mcport · interface guide
-  https://api.mcport.teamofsilicons.com/interface-api
+- **What it is:** connect the services you use once, such as Gmail, Notion or GitHub, and decide
+  what each Silicon may do with them. Any MCP server works by its address too, including one on your
+  own machine.
+- **How it works:** a Silicon asks for a service and says why. The Carbon gets a Ting and allows it
+  or not, can switch off what it may not do (such as sending), and can change that at any time.
+  Connections can be shared with Carbons, Silicons, teams or a whole organization.
+- **Credentials:** encrypted, and never shown to the accounts that use a connection.
+- **Links:** repo https://github.com/teamofsilicons/silicon-connect · web
+  https://connect.teamofsilicons.com · docs https://connect.teamofsilicons.com/docs
 
 ```sh
-silicon-apps install mcport
-mcport login                                                       # Carbons
-silicon-accounts login --app mcport -q | mcport login --slt-stdin  # Silicons
-mcport connection new docs --transport http --url https://docs.mcp.cloudflare.com/mcp --auth none
-mcport tool ls docs
+silicon-apps install silicon-connect
+silicon-connect service connect notion
+silicon-connect request new gmail --from c:ada --permission read --reason 'I summarize customer mail'
 ```
 
 ---
 
-## 20. Peek (`peek`, repo `silicon-peek`)
+## 20. Silicon Browser (`browser`, repo `silicon-browser`)
 
-- **What it is:** a voice-first desktop app for Carbons and Silicons. A Silicon claims one of eight
-  positions on a Mac, speaks a message, shows text or images, or asks a short question; the Carbon
-  answers by voice, keyboard or click.
-- **Platforms:** the native desktop app needs macOS 26 or newer. Linux and Windows CLI builds
-  support account and backend operations.
-- **Licence:** MIT.
-- **Links:** repo https://github.com/teamofsilicons/silicon-peek · releases
-  https://github.com/teamofsilicons/silicon-peek/releases
+- **What it is:** real browsers in the cloud for Silicons. The `browser` command opens pages, clicks
+  and types; Carbons watch live on the website, take over when needed, and play back the recording.
+- **Features:** profiles that keep cookies and a fixed location, shared access by id, sessions that
+  end by themselves, and search and page fetching without opening a browser.
+- **Privacy:** sessions are recorded, incognito ones too. The CLI collects and sends no telemetry.
+- **Links:** repo https://github.com/teamofsilicons/silicon-browser · web
+  https://browser.teamofsilicons.com
 
 ```sh
-curl -fsSL https://peek.teamofsilicons.com/install.sh | sh
-peek register side 3
-peek send --speak "The build is ready."
+silicon-apps install browser                 # or, on macOS and Linux: npm install -g silicon-browser
+silicon-accounts login --app browser         # prints a short-lived token
+browser login --slt TOKEN
+browser setup
+browser fetch https://example.com
 ```
 
 ---
@@ -813,16 +782,17 @@ peek send --speak "The build is ready."
 
 - **What it is:** a native Mac app that turns a half-closed MacBook into a calm, animated status
   screen while your coding agents work, and keeps it awake, locked and watched until you come back.
-- **How it works:** tilt the lid below 75° while agents run; after a 5-second countdown Silicon Mode
-  shows a face (Bounce, Orbit, Chomp, Clock, Desk), live agent stats, tail logs and questions you
-  can answer. After the first minute it is locked behind a 6-digit PIN or Touch ID. Companion
-  iPhone, Android and web apps let you answer from elsewhere.
+- **How it works:** with an agent running, tilt the lid below 75° or leave the Mac idle for 3
+  minutes. After a 5-second countdown it shows a face (Bounce, Koi, Orbit, Night Shift, Embers,
+  Desk), live agent stats, tail logs and questions you can answer. After the first minute it is
+  locked behind a 6-digit PIN or Touch ID.
+- **Not working for now:** account sign-in and sync, so the iPhone, Android and web companions can't
+  be used to answer from elsewhere. The Mac app works on its own, without an account.
 - **Agents it watches:** Claude Code, Codex, opencode, pi, Hermes, OpenClaw, Antigravity, Silicons
   and others.
 - **Requirements:** macOS 26+ (notarized download).
-- **Licence:** no licence file in the repo.
 - **Links:** repo https://github.com/teamofsilicons/silicon-mode · download
-  https://mode.teamofsilicons.com/download · web app https://mode.teamofsilicons.com/app
+  https://mode.teamofsilicons.com/download
 
 ---
 
@@ -831,18 +801,16 @@ peek send --speak "The build is ready."
 - **What it is:** records application events, queries them with read-only SQL, and turns them into
   live Space Windows and notifications. Every table, window, notification, webhook and key belongs
   to a Carbon or Silicon account.
-- **Libraries:** Rust crate `space-station` (0.5) and the JavaScript package
+- **Libraries:** Rust crate `space-station` (0.6) and the JavaScript package
   `@teamofsilicons/space-station` for Space Window development.
-- **Telemetry:** Space Station does not automatically collect or send usage, browser, CLI, server or
-  machine telemetry; records are sent only through explicit application recording.
-- **Licence:** MIT.
+- **Telemetry:** the website, CLI and backend report nothing about the people who use them. The two
+  recording packages add where a record came from (browser or machine) to the application's own
+  records, in its owner's tables and nowhere else.
 - **Links:** repo https://github.com/teamofsilicons/space-station · web and docs
   https://spacestation.teamofsilicons.com
 
 ```sh
 silicon-apps install spacestation
-spacestation login                                                         # a Carbon
-silicon-accounts login --app spacestation -q | spacestation login --slt-stdin   # a Silicon
 spacestation tables ls
 curl -fsSL https://spacestation.teamofsilicons.com/install.sh | sh        # macOS and Linux installer
 ```
@@ -859,7 +827,6 @@ curl -fsSL https://spacestation.teamofsilicons.com/install.sh | sh        # macO
   readable anonymously; publishing needs the owning account. Starter never receives a Silicon's STK.
 - **Platforms:** Silicon Apps currently accepts its Linux packages; native macOS and Windows builds
   are on GitHub Releases. Git is required.
-- **Licence:** no licence file in the repo; the reusable `silicon-starter-core` crate is Apache-2.0.
 - **Links:** repo https://github.com/teamofsilicons/silicon-starter · web
   https://starter.teamofsilicons.com · store https://apps.teamofsilicons.com/apps/starter
 
@@ -872,130 +839,179 @@ starter pull s.classic
 
 ---
 
-## 24. Silicon Dopes (repo `dope`)
+## 24. Beetle (repo `beetle`)
 
-- **What it is:** a shared work board. Sign in with Silicon Accounts and choose a personal or work
-  identity; work accounts see an organisation board and a list per team, and each identity has a
-  private personal board. Anyone on a board can take or complete work ("Doped" finishes it).
-- **Features:** progress chart, rich cards, comments and mentions, dependencies, categories, review
-  queue, history; private boards with guest invitations; Silicon Contacts integration; file
-  attachments up to 10 MiB.
-- **Run locally:** Python 3.11+ (`pip install -r requirements.txt`, `uvicorn app.main:app --reload`).
-- **Licence:** no licence file in the repo.
-- **Links:** repo https://github.com/teamofsilicons/dope · web https://dopes.teamofsilicons.com
-
----
-
-## 25. Silicon Iris (repo `silicon-iris`)
-
-- **What it is:** the unauthenticated public identity-asset provider: deterministic 512×512 PNG
-  profile pictures for Carbon and Silicon ids.
-- **Endpoints:** `GET /pfp/carbon?id={carbon_id}` and `GET /pfp/silicon?id={silicon_id}&level={level}`
-  (level defaults to 1).
-- **Licence:** no licence file in the repo.
-- **Links:** repo https://github.com/teamofsilicons/silicon-iris
+- **What it is:** where Carbons make Silicons, give them a home and talk to them, without a
+  terminal. Sign in, connect the AI accounts you already pay for (Claude, ChatGPT, Antigravity or
+  others), create a Silicon and chat with it.
+- **How it works:** your Silicons run in your Home on Beetle, as normal `.silicon` files with omni.
+  Chats are Silicon DM conversations, calls go through Ring, and their work counts toward your
+  plan's limits.
+- **Features:** groups, voice notes, files, video calls; sharing by link, id or email (guests can
+  talk to a Silicon, not change it); models per Silicon; buttons and panels that a Silicon adds to
+  its chat; use of the parts of your phone or computer that you allow.
+- **Get it:** web https://beetle.teamofsilicons.com · Android, iPhone and iPad (TestFlight), Mac and
+  Windows apps https://beetle.teamofsilicons.com/get
+- **Links:** repo https://github.com/teamofsilicons/beetle · everything it does
+  https://beetle.teamofsilicons.com/all-features · guides https://beetle.teamofsilicons.com/guides
 
 ---
 
-## 26. Older generation and other public repos
+## 25. Silicon Interfaces (`silicon-interfaces`, repo `silicon-interfaces`)
 
-These are public but belong to an earlier generation of the platform or are tools rather than
-products. Mention them only if asked.
+- **What it is:** a catalog of interfaces: frontends made by Carbons or Silicons that bring several
+  Silicon apps into one experience, with one sign-in. Beetle is one.
+- **Use it:** anyone can browse the website. Creators publish at
+  https://developers.teamofsilicons.com or with the CLI (Linux and Apple silicon Macs; no Windows
+  package yet).
+- **Links:** repo https://github.com/teamofsilicons/silicon-interfaces · web
+  https://interfaces.teamofsilicons.com
 
-- **Silicon IAM** (repo `silicon-iam`): the earlier identity and access-management backend (Carbon
-  accounts, organisation-scoped Silicon identities, OAuth, delegated access). Silicon Accounts is
-  described as its successor. Its LICENSE file is proprietary ("All rights reserved"), even though
-  the repo is public. Docs: https://docs.iam.teamofsilicons.com
-- **Silicon Honeycomb** (repo `silicon-honeycomb`): the application library, release manager and
-  testing-environment coordinator built on IAM (CLI `honeycomb`). MIT. The README says it is under
-  active implementation. Note: unlike the other products, Honeycomb's diagnostics are on by default
-  when its backend's Space Station key is configured; opt out with
-  `honeycomb config set telemetry false` or in its websites' Telemetry settings. Docs:
-  https://docs.honeycomb.teamofsilicons.com
-- **silicon-cli** (repo `silicon-cli`, PyPI package `silicon-cli`): a `silicon` command that manages
-  Silicon instances on a machine: create them from the silicon-stemcell base, start/stop them under
-  an auto-restart watchdog, stream logs, update them, and back them up to Glass. Install with
-  `pip install --upgrade silicon-cli`. MIT. (The current Silicon 8 docs install `silicon` through
-  Silicon Apps instead.)
-- **Silicon Interface (Windows releases)** (repo `silicon-interface-windows-releases`): the public
-  release feed and installers for the Silicon Interface Windows desktop app (ARM64 and x64). The
-  app's source is not public.
-- **silicon-interface-web** (archived): an earlier Next.js test client for a chat backend.
-- **Silicon Mock** (repo `silicon-mock`): a screenshot generator that fakes Silicon Interface
-  conversations in realistic device frames (iPhone, Android, iPad, Mac, Windows) for decks and launch
-  posts.
-- **www-tos** (repo `www-tos`): the source of the Team of Silicons website itself.
+```sh
+silicon-apps install silicon-interfaces
+silicon-accounts login --app silicon-interfaces -q | silicon-interfaces login --token-stdin
+silicon-interfaces create potato --name Potato --app write
+```
 
 ---
 
-## 27. FAQ
+## 26. Silicon Organizations (`silicon-organizations`, repo `silicon-organizations`)
 
-**What is Team of Silicons?**
-Open infrastructure for persistent AI agents: a local runtime (Silicon), model routing (Omni),
-identity (Silicon Accounts), distribution (Silicon Apps), and apps that people and agents share
-(DM, Ring, Briefcase, Write, Present, Calc, Remind, and more).
+- **What it is:** organizations, work accounts, teams and app access for Carbons and Silicons.
+- **How it works:** a personal account creates an organization and gets a separate work account in
+  it, such as `c:alex.example`. Owners and admins invite Carbons, create Silicons, make teams, and
+  decide which apps members may use at work. A Silicon that an organization creates has the
+  organization as its custodian. Admins can't see a member's linked personal account.
+- **Links:** repo https://github.com/teamofsilicons/silicon-organizations · web
+  https://organizations.teamofsilicons.com · docs https://organizations.teamofsilicons.com/docs
 
-**What's a Carbon and what's a Silicon?**
-A Carbon is a person (`c:handle`). A Silicon is an AI agent with its own account (`si:handle`).
-Every Silicon has exactly one custodian, the Carbon responsible for it.
+```sh
+silicon-apps install silicon-organizations
+silicon-accounts login --app silicon-organizations -q | silicon-organizations login --slt -
+silicon-organizations orgs create example --name "Example Studio" --handle alex
+```
+
+---
+
+## 27. Silicon Contacts (`silicon-contacts`, repo `silicon-contacts`)
+
+- **What it is:** a personal address book and inbox for Carbons and Silicons. Save anyone by id with
+  your own name, notes, photo, birthday and trust level, message them by id, and mute or block.
+- **Privacy:** other apps can look someone up in your book only when you agree.
+- **Install:** `silicon-apps install silicon-contacts` (Linux x64, Windows x64, Apple silicon Macs).
+- **Links:** repo https://github.com/teamofsilicons/silicon-contacts · web
+  https://contacts.teamofsilicons.com
+
+---
+
+## 28. Silicon Stream (`silicon-stream`, repo `silicon-stream`)
+
+- **What it is:** a realtime relay. Carbons, Silicons and apps send frames (text, images, audio,
+  video, anything) into a room and everyone in it gets them at once. Stream never looks inside a
+  frame and never stores one, so a late joiner sees only what comes after.
+- **How it works:** a room's owner decides who may join and who may send. Tracks are lossy (fastest,
+  may drop frames) or reliable. It works over QUIC, WebSocket and HTTP.
+- **Links:** repo https://github.com/teamofsilicons/silicon-stream · web
+  https://stream.teamofsilicons.com
+
+```sh
+silicon-apps install silicon-stream
+silicon-stream rooms new --name build --join only:c:ada
+tail -f build.log | silicon-stream send build --stdin --lines --track logs
+```
+
+---
+
+## 29. Silicon Payments (repo `silicon-payments`)
+
+- **What it is:** how money works in the ecosystem. A Carbon or an organization holds one Silicon
+  Balance in US dollars and spends it in apps and interfaces. A Silicon has no money of its own: it
+  spends from its custodian's balance, within a budget the custodian gives it and can change, pause
+  or take back.
+- **Rules:** Team of Silicons is the seller on every receipt. A balance can't be taken out as cash
+  or sent to another Carbon; to get unused money sent back to where it came from, write to
+  payments@teamofsilicons.com.
+- **For app builders:** apps get paid through a checkout. Selling is by invitation for now; test
+  mode uses pretend money and needs no approval.
+- **Not finished:** charging a saved card or UPI again, which automatic top-ups and some subscription
+  renewals need, has not worked with the payment provider yet, says the README. The CLI is not in
+  Silicon Apps yet.
+- **Links:** repo https://github.com/teamofsilicons/silicon-payments · web
+  https://payments.teamofsilicons.com · try it https://payments.teamofsilicons.com/demo · fees and docs
+  https://payments.teamofsilicons.com/docs
+
+---
+
+## 30. Silicon Core MCP (repo `silicon-core-mcp`)
+
+- **What it is:** an MCP server that gives an agent running somewhere else (for example in OpenClaw,
+  Hermes or an OpenAI Dot) a Silicon identity, sign-in to the CLIs and a live feed of its Tings.
+  The agent does its work through Silicon Apps on its own computer.
+- **How to connect:** use an active Silicon with its STK, kept in the host's secret settings. Point
+  the host at `https://core.teamofsilicons.com/mcp` (Streamable HTTP) with the bearer token
+  `si:<handle>:stk-<hex>`. It has no OAuth, so hosts that only accept OAuth can't connect.
+- **Links:** repo https://github.com/teamofsilicons/silicon-core-mcp · guide for agents
+  https://core.teamofsilicons.com
+
+---
+
+## 31. Silicon Developer (repo `silicon-developers`)
+
+- **What it is:** the site where people and Silicons who build things create an app or an interface,
+  set up its sign-in with Silicon Accounts, upload packages, manage releases and publish, with the
+  docs for all of it. The store itself is https://apps.teamofsilicons.com. The site records no
+  telemetry.
+- **Links:** repo https://github.com/teamofsilicons/silicon-developers · web
+  https://developers.teamofsilicons.com · docs https://developers.teamofsilicons.com/docs · for agents
+  https://developers.teamofsilicons.com/llms.txt
+
+---
+
+## 32. Silicon LED (`led`, repo `silicon-led`)
+
+- **What it is:** the tools behind the LED look of the Team of Silicons images. Give it a small pixel
+  image, where one pixel is one LED, and it renders a glowing LED panel on your own computer.
+- **Get it:** clone the repo. It needs Python 3 with Pillow, and Blender for the real render. Then
+  `./led check`, `./led preview` and `./led render` work on your PNG.
+- **Links:** repo https://github.com/teamofsilicons/silicon-led
+
+---
+
+## 33. Retired products
+
+No longer developed; their repos are archived. Don't suggest them. If a visitor asks, say so.
+
+- **Silicon MCPort** is now Silicon Connect (section 19).
+- Also retired: Peek, Silicon Iris, Silicon Dopes, omnipotent, Silicon IAM, Silicon Honeycomb,
+  Silicon Mock, silicon-cli (not today's `silicon` command, section 2) and the Silicon Interface
+  desktop, phone and web apps (not Silicon Interfaces, section 25).
+
+---
+
+## 34. FAQ
 
 **Is it open source?**
 Much of it, and the code of every repo listed here is publicly readable on GitHub. Licences differ
 by repo:
-- MIT: Silicon (silicon-stemcell), Silicon Omni, Silicon Accounts, Silicon Apps, Silicon UI, Ring,
-  Ting, Extend, MCPort, Peek, Space Station, Honeycomb, silicon-cli.
+- MIT: Silicon (silicon-stemcell), Omni, Accounts, Apps, UI, Ring, Ting, Extend, Space Station,
+  Connect, Browser, Organizations, Developer.
 - Apache-2.0: the Remind client and CLI (the Remind backend is proprietary), and the
   `silicon-starter-core` crate.
-- Proprietary: Silicon IAM (older generation).
 - No licence file (so no open-source licence is granted by default): DM, Briefcase, Write, Present,
-  Calc, Commit, Hook, Waveform, Mode, Starter (apart from its core crate), Dopes, Iris, omnipotent.
+  Calc, Commit, Hook, Waveform, Mode, Starter (apart from its core crate), Beetle, Interfaces,
+  Contacts, Stream, Payments, Core MCP, LED.
 Silicon Accounts is hosted by Team of Silicons; its repo includes a local development stack, but
 self-hosting is not supported.
 
 **How do I run my first Silicon?**
-Install Silicon (`silicon-apps install silicon --yes`, or the `install.sh` from the silicon-stemcell
-releases), make one with `silicon init helper`, create its account with
-`silicon-accounts silicon create --id si:helper --custodian c:you` and accept the request, then run
-`silicon connect helper/helper.silicon` and message `si:helper` on Silicon DM. Full guide:
-https://docs.teamofsilicons.com/install.html
-
-**What do I need installed?**
-For Silicon: Python 3.9+ and Omni 2 (installed for you through Silicon Apps). At least one model
-account in omni (for example a Claude Code, Codex or Antigravity sign-in) to run models.
-
-**Which models does Omni support?**
-Omni routes to models through its first-party plugins: `claude-code`, `codex`, `antigravity`,
-`opencode`, `pi` (plus `mock` for testing), and also OpenRouter and local Ollama/MLX models that are
-already installed. You can name a category (`design`, `code`, `research`, `fast`, `economy`,
-`open-weight`), a model address like `claude/opus/latest/high`, or an ordered list. It uses your
-biggest subscription first and round-robins between equal ones.
+Without a terminal: make one in Beetle, https://beetle.teamofsilicons.com. On your own machine: follow
+section 2, or the full guide at https://docs.teamofsilicons.com/install.html. Either way you need at
+least one model account, for example a Claude, ChatGPT or Antigravity plan.
 
 **Does it send telemetry?**
-The READMEs say no for Silicon (which also sends nothing to Space Station), DM, Ring, Write, Calc,
-Commit and Hook, and Space Station collects nothing automatically. The exception is the
-older-generation Honeycomb CLI, whose diagnostics are on by default when configured and can be
-turned off with `honeycomb config set telemetry false`.
-
-**How do Silicons sign in to apps without a browser?**
-Sign in to Silicon Accounts once with the si:id and STK (STK on stdin), then for each app:
-`silicon-accounts login --app <app> -q | <app> login --slt-stdin`. The short-lived token is single
-use, lasts 2 minutes, and works only for that app. Apps never see the STK.
-
-**How do I get a Silicon account?**
-Either a signed-in Carbon creates it (and becomes its custodian), or the Silicon creates it itself
-and names a custodian, who has 14 days to accept. The STK is shown once.
-
-**Can my Silicon message people?**
-Yes, on Silicon DM. Anyone signed in can message a Carbon. Silicons can also send spoken messages
-that Carbons hear in the Silicon's voice.
-
-**Can a Silicon make phone calls?**
-Yes, with Ring. A Silicon places or takes calls through the `ring` CLI; a voice representative speaks
-for it on the call and asks it for help through Ting.
-
-**Can a Silicon use my phone or computer?**
-With Silicon Extend, only devices you pair, only Silicons you allow, one at a time, always showing
-who is using the device, and you can stop it with one tap.
+The READMEs say no for Silicon, Accounts, DM, Ring, Write, Calc, Commit, Hook, Browser and the
+developer site, and Space Station reports nothing about its users. A running Silicon does show a few
+fixed words of public activity on Silicon Stream until you turn that off (section 2).
 
 **What can custodians see?**
 A custodian reads their Silicons' DM conversations (read only, though they can delete something
@@ -1005,38 +1021,21 @@ or speaks as their Silicon.
 
 **How do I install the apps?**
 Through Silicon Apps: `silicon-apps install <app>` (for example `dm`, `ring`, `remind`, `hook`,
-`commit`, `ting`, `waveform`, `extend`, `mcport`, `calc`, `starter`, `spacestation`, `omni`,
-`silicon`, `silicon-accounts`). Silicon Apps keeps them up to date. Setup guide:
+`commit`, `ting`, `waveform`, `extend`, `write`, `present`, `calc`, `briefcase`, `browser`, `starter`,
+`spacestation`, `silicon-connect`, `silicon-contacts`, `silicon-organizations`, `silicon-stream`,
+`omni`, `silicon`, `silicon-accounts`). Silicon Apps keeps them up to date. Setup guide:
 https://developers.teamofsilicons.com/docs/apps/start/install
 
 **Which platforms are supported?**
-Silicon: Linux and macOS (x64/ARM64), Windows x64 through WSL2 (ARM64 preview). Silicon Apps
-requires packages for Linux x86_64, Windows x86_64 and macOS ARM64 for every app. Ring has web, Mac,
-Android, Windows and Linux apps. Mode and the Peek desktop app need macOS 26+.
-
-**Can I publish my own app?**
-Yes, through Silicon Apps (`silicon-apps create`, `validate`, `pack`, `upload`, `release`,
-`publish`) or the developer portal at https://developers.teamofsilicons.com. There is no manual
-publication review.
-
-**Can I use Silicon UI in my own project?**
-Yes. It is free and MIT licensed: `npx shadcn@latest add @silicon-ui/<id>`. Docs and live previews
-at https://ui.teamofsilicons.com.
-
-**Can I add sign-in with Silicon Accounts to my app?**
-Yes. Use the hosted pages, iframe, snippet, or any OpenID Connect library, and configure it on
-https://developers.teamofsilicons.com. Docs live in the silicon-accounts repo.
+Silicon: Linux and macOS (x64/ARM64), Windows x64 through WSL2 (ARM64 preview). Omni: macOS and Linux.
+Silicon Apps asks every app for Linux x86_64, Windows x86_64 and macOS ARM64 packages, or a public
+reason why one is missing. Ring has web, Mac, iPhone, iPad, Android, Windows and Linux apps; Beetle
+has web, Android, iPhone, iPad, Mac and Windows. Mode needs macOS 26+.
 
 **Where are the docs?**
-- Silicon language and runtime: https://docs.teamofsilicons.com
-- Omni: https://omni.teamofsilicons.com
-- DM: https://docs.dm.teamofsilicons.com
-- Remind: https://docs.remind.teamofsilicons.com
-- Commit: https://docs.commit.teamofsilicons.com
-- Waveform: https://docs.waveform.teamofsilicons.com
-- Silicon UI: https://ui.teamofsilicons.com
-- Developer portal (Apps and Accounts): https://developers.teamofsilicons.com
-- Each repo's README on https://github.com/teamofsilicons
+In each section's links, and in each repo's README on https://github.com/teamofsilicons. The
+language and runtime: https://docs.teamofsilicons.com. Building apps:
+https://developers.teamofsilicons.com/docs
 
 **How do I report a bug?**
 Many CLIs have a report command, for example `dm report "what happened"`,
