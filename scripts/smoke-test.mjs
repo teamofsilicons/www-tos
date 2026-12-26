@@ -9,6 +9,7 @@
 
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import { get as httpGet } from "node:http";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
@@ -145,6 +146,32 @@ const checks = {
   "unknown page gives 404 and is marked noindex": async () => {
     const { text } = await load("/no-such-page", 404);
     expect(noindex(text), "the page is not marked noindex");
+  },
+
+  "misspelled addresses lead to the right ones, and the right ones stay": async () => {
+    // fetch() can't be relied on to send another Host.
+    const ask = (host, path) =>
+      new Promise((resolve, reject) => {
+        const options = { headers: { host }, signal: AbortSignal.timeout(REQUEST_LIMIT) };
+        httpGet(new URL(path, origin), options, (response) => {
+          response.resume();
+          resolve(`${response.statusCode} ${response.headers.location ?? ""}`.trim());
+        }).on("error", reject);
+      });
+    const wanted = {
+      "dm.teamofsilicon.com /abc?x=1&y=a%20b": "308 https://dm.teamofsilicons.com/abc?x=1&y=a%20b",
+      "ring.teamsofsilicon.com /": "308 https://ring.teamofsilicons.com",
+      "docs.dm.teamsofsilicons.com /a/b?x=1": "308 https://docs.dm.teamofsilicons.com/a/b?x=1",
+      "docs.teamsofsilicons.com /a": "308 https://docs.teamofsilicons.com/a",
+      "no-such-product.teamofsilicon.com /": "307 https://www.teamofsilicons.com/",
+      "no-such-product.teamofsilicon.com /abc": "307 https://www.teamofsilicons.com/",
+      "www.teamofsilicons.com /": "200",
+      "dm.teamofsilicons.com /": "200",
+    };
+    for (const [asked, answer] of Object.entries(wanted)) {
+      const given = await ask(...asked.split(" "));
+      expect(given === answer, `${asked} gave ${given}, expected ${answer}`);
+    }
   },
 
   "robots.txt and llms.txt are served": async () => {
