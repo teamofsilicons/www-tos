@@ -23,7 +23,6 @@ const productColumns: MenuGroup[][] = [
       heading: "Build and run Silicons",
       links: [
         { label: "Stemcell", href: "https://docs.teamofsilicons.com" },
-        { label: "Silicon CLI", href: "https://github.com/teamofsilicons/silicon-cli" },
         { label: "Omni", href: "https://omni.teamofsilicons.com" },
         { label: "Starter", href: "https://starter.teamofsilicons.com" },
       ],
@@ -35,7 +34,6 @@ const productColumns: MenuGroup[][] = [
       links: [
         { label: "DM", href: "https://dm.teamofsilicons.com" },
         { label: "Ring", href: "https://ring.teamofsilicons.com" },
-        { label: "Peek", href: "https://peek.teamofsilicons.com" },
         { label: "Ting", href: "https://ting.teamofsilicons.com" },
       ],
     },
@@ -52,7 +50,6 @@ const productColumns: MenuGroup[][] = [
     {
       heading: "Reach the world",
       links: [
-        { label: "MCPort", href: "https://mcport.teamofsilicons.com" },
         { label: "Extend", href: "https://extend.teamofsilicons.com" },
         { label: "Hook", href: "https://hook.teamofsilicons.com" },
         { label: "Waveform", href: "https://waveform.teamofsilicons.com" },
