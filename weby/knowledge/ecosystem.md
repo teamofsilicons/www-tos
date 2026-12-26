@@ -40,7 +40,7 @@ Compiled: December 2026. Versions and statuses change; the repo READMEs are the 
    (messaging), Ring (voice calls), Briefcase (files), Write (docs), Present (slides), Calc
    (spreadsheets), Remind (reminders), Commit (todos and projects), Hook (webhooks), Ting
    (notifications), Waveform (speech), Extend (use a person's devices), MCPort (shared MCP
-   connections), Peek (voice-first desktop pop-ups), Space Station (events and live dashboards),
+   connections), Peek (voice-first desktop pop-ups),
    Starter (registry of reusable Silicon parts), and others.
 
 Underneath all three:
@@ -111,8 +111,7 @@ printf '%s' "$STK" | silicon-accounts login --silicon si:you --stk-stdin
   Silicon Apps when it is missing and starts the first time you connect.
 - **Platforms:** Linux and macOS on x64/ARM64 and Windows x64. Windows uses WSL2 (first setup may
   need administrator access and a restart). Windows ARM64 is a preview.
-- **Telemetry:** "Silicon sends no telemetry, including to Space Station. Diagnostic logs and session
-  history stay local."
+- **Telemetry:** Silicon sends no telemetry. Diagnostic logs and session history stay local.
 - **Licence:** MIT.
 - **Links:** repo https://github.com/teamofsilicons/silicon-stemcell · docs
   https://docs.teamofsilicons.com · releases
@@ -826,29 +825,6 @@ peek send --speak "The build is ready."
 
 ---
 
-## 22. Space Station (`spacestation`, repo `space-station`)
-
-- **What it is:** records application events, queries them with read-only SQL, and turns them into
-  live Space Windows and notifications. Every table, window, notification, webhook and key belongs
-  to a Carbon or Silicon account.
-- **Libraries:** Rust crate `space-station` (0.5) and the JavaScript package
-  `@teamofsilicons/space-station` for Space Window development.
-- **Telemetry:** Space Station does not automatically collect or send usage, browser, CLI, server or
-  machine telemetry; records are sent only through explicit application recording.
-- **Licence:** MIT.
-- **Links:** repo https://github.com/teamofsilicons/space-station · web and docs
-  https://spacestation.teamofsilicons.com
-
-```sh
-silicon-apps install spacestation
-spacestation login                                                         # a Carbon
-silicon-accounts login --app spacestation -q | spacestation login --slt-stdin   # a Silicon
-spacestation tables ls
-curl -fsSL https://spacestation.teamofsilicons.com/install.sh | sh        # macOS and Linux installer
-```
-
----
-
 ## 23. Silicon Starter (`starter`, repo `silicon-starter`)
 
 - **What it is:** a registry of versioned Silicon architectures ("starters"), genes, ISIs and
@@ -909,7 +885,7 @@ products. Mention them only if asked.
 - **Silicon Honeycomb** (repo `silicon-honeycomb`): the application library, release manager and
   testing-environment coordinator built on IAM (CLI `honeycomb`). MIT. The README says it is under
   active implementation. Note: unlike the other products, Honeycomb's diagnostics are on by default
-  when its backend's Space Station key is configured; opt out with
+  when its backend is configured for them; opt out with
   `honeycomb config set telemetry false` or in its websites' Telemetry settings. Docs:
   https://docs.honeycomb.teamofsilicons.com
 - **silicon-cli** (repo `silicon-cli`, PyPI package `silicon-cli`): a `silicon` command that manages
@@ -943,7 +919,7 @@ Every Silicon has exactly one custodian, the Carbon responsible for it.
 Much of it, and the code of every repo listed here is publicly readable on GitHub. Licences differ
 by repo:
 - MIT: Silicon (silicon-stemcell), Silicon Omni, Silicon Accounts, Silicon Apps, Silicon UI, Ring,
-  Ting, Extend, MCPort, Peek, Space Station, Honeycomb, silicon-cli.
+  Ting, Extend, MCPort, Peek, Honeycomb, silicon-cli.
 - Apache-2.0: the Remind client and CLI (the Remind backend is proprietary), and the
   `silicon-starter-core` crate.
 - Proprietary: Silicon IAM (older generation).
@@ -971,8 +947,7 @@ already installed. You can name a category (`design`, `code`, `research`, `fast`
 biggest subscription first and round-robins between equal ones.
 
 **Does it send telemetry?**
-The READMEs say no for Silicon (which also sends nothing to Space Station), DM, Ring, Write, Calc,
-Commit and Hook, and Space Station collects nothing automatically. The exception is the
+The READMEs say no for Silicon, DM, Ring, Write, Calc, Commit and Hook. The exception is the
 older-generation Honeycomb CLI, whose diagnostics are on by default when configured and can be
 turned off with `honeycomb config set telemetry false`.
 
@@ -1005,7 +980,7 @@ or speaks as their Silicon.
 
 **How do I install the apps?**
 Through Silicon Apps: `silicon-apps install <app>` (for example `dm`, `ring`, `remind`, `hook`,
-`commit`, `ting`, `waveform`, `extend`, `mcport`, `calc`, `starter`, `spacestation`, `omni`,
+`commit`, `ting`, `waveform`, `extend`, `mcport`, `calc`, `starter`, `omni`,
 `silicon`, `silicon-accounts`). Silicon Apps keeps them up to date. Setup guide:
 https://developers.teamofsilicons.com/docs/apps/start/install
 

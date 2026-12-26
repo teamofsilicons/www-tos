@@ -55,10 +55,6 @@ const productColumns: MenuGroup[][] = [
         { label: "Waveform", href: "https://waveform.teamofsilicons.com" },
       ],
     },
-    {
-      heading: "Observe",
-      links: [{ label: "Space Station", href: "https://spacestation.teamofsilicons.com" }],
-    },
   ],
 ];
 
