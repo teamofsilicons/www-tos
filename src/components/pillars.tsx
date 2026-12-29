@@ -44,7 +44,7 @@ export function Pillars() {
     <section className="pillars" aria-labelledby="pillars-title">
       <div className="pillars-inner">
         <h2 id="pillars-title" className="pillars-title">
-          Three layers, all open source.{" "}
+          Three layers for persistent agents.{" "}
           <span className="pillars-title-secondary">
             Run agents locally, move them between models, and give them the apps people use.
           </span>
