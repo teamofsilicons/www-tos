@@ -30,9 +30,11 @@ history has the Solid versions of the nav, hero and the products and writings pa
   It is **compact by default**; `data-density="comfortable"` on an element steps it up.
 - Silicon UI is a React + shadcn library, so its actual components are now installable:
   `npx shadcn@latest add @silicon-ui/<id>`. Prefer them over hand-rolled UI.
-- Type is Allo, loaded by `next/font/local` in the layout and exposed as `--font-allo`,
-  which is exactly what the foundation reads (`var(--font-allo, "Allo")`). Only the variable
-  face is loaded; `allo-font` also ships nine static obliques (~727 kB) nothing here uses.
+- Type is Allo, loaded by `next/font/local` in the layout and joined into `--font-allo` in
+  `src/styles.css`, which is exactly what the foundation reads (`var(--font-allo, "Allo")`).
+  Visitors get `src/fonts/AlloLatin.woff2` (112 kB): Latin letters, weights 400 to 700, ROND 20.
+  The full face (947 kB) is fetched only for other letters. `scripts/cut-font.py` makes the
+  small one; run it again when you need another weight or roundness, or update `allo-font`.
 - `src/styles.css` maps **only colour roles** into Tailwind's theme, because Tailwind's colour
   namespace (`--color-*`) is the one the foundation does not use. The foundation's `--text-*`,
   `--radius-*`, `--shadow-*`, `--ease-*` and `--font-*` tokens collide with Tailwind's own

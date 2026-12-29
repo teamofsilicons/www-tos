@@ -209,6 +209,14 @@ const checks = {
     await Promise.all(files.map(check));
   },
 
+  "the home page asks for one small font ahead of time": async () => {
+    const { text: html } = await load("/");
+    const fonts = all(html, /<link rel="preload" href="([^"]+)" as="font"/g);
+    expect(fonts.length === 1, `it asks for ${fonts.length} fonts`);
+    const size = (await (await get(fonts[0])).arrayBuffer()).byteLength;
+    expect(size < 150_000, `${fonts[0]} has ${size} bytes`);
+  },
+
   "every image of the home page is served": async () => {
     const { text: html } = await load("/");
     // The originals behind the resized copies, then the icon and the pictures for shared links.

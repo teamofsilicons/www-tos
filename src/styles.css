@@ -1,11 +1,13 @@
 @import "tailwindcss";
 
-/* Allo is loaded by next/font/local in src/app/layout.tsx, which exposes it as
-   --font-allo; the foundation reads `var(--font-allo, "Allo")`. Only the variable face is
-   loaded — allo-font also ships nine static obliques (~727 kB) nothing here uses. */
-
 /* Silicon UI design tokens. See src/foundation.css — vendored, not edited here. */
 @import "./foundation.css";
+
+/* Allo is loaded by next/font/local in src/app/layout.tsx as two files: the small Latin one,
+   then the full one for every other letter. The foundation reads `var(--font-allo, "Allo")`. */
+:root {
+  --font-allo: var(--font-allo-latin), var(--font-allo-full);
+}
 
 /* ─── Tailwind theme ────────────────────────────────────────────────────
    Colour roles only. Tailwind's colour namespace is --color-*, which nothing in
