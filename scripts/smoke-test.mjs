@@ -9,6 +9,7 @@
 
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import { readFileSync } from "node:fs";
 import { get as httpGet } from "node:http";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -178,6 +179,30 @@ const checks = {
     const [robots, llms] = await Promise.all([load("/robots.txt"), load("/llms.txt")]);
     expect(robots.text.includes(`Sitemap: ${SITE}/sitemap.xml`), "robots.txt names no sitemap");
     expect(llms.text.startsWith("# Team of Silicons"), "llms.txt has lost its heading");
+  },
+
+  "llms.txt names every product of the menu": async () => {
+    const { text } = await load("/llms.txt");
+    const nav = readFileSync(new URL("../src/components/nav.tsx", import.meta.url), "utf8");
+    const products = all(nav, /label: "[^"]+", href: "([^"]+)"/g);
+    expect(products.length, "no product found in nav.tsx");
+    const missing = products.filter((address) => !text.includes(`](${address})`));
+    expect(!missing.length, `it does not link ${missing.join(", ")}`);
+  },
+
+  "every answer carries the security headers": async () => {
+    const wanted = {
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "content-security-policy": "frame-ancestors 'none'",
+      "x-frame-options": "DENY",
+    };
+    const asked = [["/"], ["/no-such-page", 404], ["/llms.txt"], ["/api/weby", 400], ["/api/notes", 404]];
+    for (const { headers } of await Promise.all(asked.map(([path, status]) => load(path, status)))) {
+      for (const [name, value] of Object.entries(wanted)) {
+        expect(headers.get(name) === value, `${name} is "${headers.get(name)}"`);
+      }
+    }
   },
 
   "sitemaps are served and every address in them works": async () => {

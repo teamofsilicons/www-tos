@@ -2,8 +2,8 @@
 
 Marketing site for Team of Silicons, built with Next.js (App Router) + React + Tailwind CSS v4.
 
-The site was cleared back to the nav and is being rebuilt on the Silicon UI foundation.
-Only the home page and a 404 exist right now.
+It stands on the Silicon UI foundation. There are two pages: the home page (nav, hero, Weby's
+chat, three cards) and a 404.
 
 - `src/app/` is the App Router: `layout.tsx` (html shell, fonts, metadata, the nav),
   `page.tsx` (home), `not-found.tsx` (404). A new page is a folder with a `page.tsx`.
@@ -12,8 +12,10 @@ Only the home page and a 404 exist right now.
   set in the layout, so `alternates.canonical` and OG urls can be relative.
 - `npm run build` is `next build`. The home page and the 404 are static; the two API routes,
   `/api/weby` and `/api/notes`, run on request. `npm run dev` serves on :3000.
-- Deployed on Vercel, which detects Next.js on its own. `next.config.ts` only forwards the
-  misspelled domains.
+- Deployed on Vercel, which detects Next.js on its own. Every push to `main` goes live.
+  `next.config.ts` forwards the misspelled domains and sets the security headers.
+- `public/llms.txt` tells AI assistants what the products are. A product in the menu belongs there
+  too; `npm test` checks that.
 - `next lint` was removed in Next 16 and no ESLint is configured, so there is no lint script.
 - When you change code in a folder, update its README and its Last updated date.
 
