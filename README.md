@@ -1,6 +1,6 @@
 # www-tos
 
-Last updated: 2026-12-26
+Last updated: 2026-12-29
 
 ## What this is
 
@@ -80,4 +80,3 @@ There is no database.
 - A merge does not update Weby. Its folder is not part of the site's build, and its machine is updated by hand.
 - The Scootch inspector is switched off, also under `npm run dev`: see `ENABLED` in `src/components/dev-inspector.tsx`.
 - `npm run dev` changes `next-env.d.ts`. Leave that out of your commit.
-- `public/` holds older versions of the hero picture. `src/components/hero.tsx` names the three in use.

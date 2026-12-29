@@ -12,8 +12,8 @@ Only the home page and a 404 exist right now.
   set in the layout, so `alternates.canonical` and OG urls can be relative.
 - `npm run build` is `next build`. The home page and the 404 are static; the two API routes,
   `/api/weby` and `/api/notes`, run on request. `npm run dev` serves on :3000.
-- Deployed on Vercel, which detects Next.js on its own. `next.config.ts` only sets the
-  no-store header for `public/sw.js`, a one-time cleanup worker.
+- Deployed on Vercel, which detects Next.js on its own. `next.config.ts` only forwards the
+  misspelled domains.
 - `next lint` was removed in Next 16 and no ESLint is configured, so there is no lint script.
 - When you change code in a folder, update its README and its Last updated date.
 

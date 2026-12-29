@@ -188,12 +188,6 @@ const checks = {
     await Promise.all([...index, ...pages].map((address) => load(local(address))));
   },
 
-  "sw.js is never cached": async () => {
-    const { headers } = await load("/sw.js");
-    const value = headers.get("cache-control") ?? "";
-    expect(value.includes("no-store"), `its cache-control header is "${value}"`);
-  },
-
   "every script, style and font of the home page is served": async () => {
     const { text: html } = await load("/");
     const files = all(html, /(\/_next\/[^"'\\\s()?]+\.(?:js|css|woff2))/g);
