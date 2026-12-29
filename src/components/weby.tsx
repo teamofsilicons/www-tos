@@ -1,26 +1,14 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { type FormEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { CHARACTERS, type State } from "./cube/characters";
+import { hoot, type State } from "./cube/characters";
 import { LedWall } from "./cube/led-wall";
 
-// three.js is heavy, so the 3D cube loads only once Weby is opened.
-const Cube3D = dynamic(() => import("./cube/cube-3d").then((m) => m.Cube3D), { ssr: false });
-
-/** Weby's face on the cube's screen: Hoot, the owl. */
-/* Two looks: "wall" (the default) puts Hoot straight on a black section in
-   the hero wall's LEDs, as the background the chat sits over; "cube"
-   (/?weby=cube) drops the 3D cube in on the page's paper instead. */
-type Look = "cube" | "wall";
-const FACE = CHARACTERS.find((c) => c.name === "Hoot") ?? CHARACTERS[0]!;
-
-
 /**
- * Weby: the section between the hero and the cards ("hero-b"), where the Silicon
- * cube answers questions. It is not on the page until the hero's "Learn more from
+ * Weby: the section between the hero and the cards ("hero-b"), where Weby
+ * answers questions. It is not on the page until the hero's "Learn more from
  * Weby" asks for it (or the URL is /#weby): then it mounts, the page scrolls to
- * it, and once it is in view the cube drops in from above, says hello in a
+ * it, and once it is in view Weby lights up, says hello in a
  * bubble, and an input opens under it. No chat window: the bubbles sit on the
  * page itself.
  *
@@ -31,11 +19,9 @@ const FACE = CHARACTERS.find((c) => c.name === "Hoot") ?? CHARACTERS[0]!;
  * reached over Silicon DM through the site's relay (/api/weby, src/lib/weby-desk.ts).
  * `reply()` sends the question and polls for Weby's answer.
  *
- * The cube is the live 3D Silicon cube from silicon-ui-package's lab
- * (components/cube, copied from lab/app/cube and lab/app/characters), with Hoot on
- * its screen. The screen follows the conversation: thinking while Weby types, a
- * message when it speaks, idle in between. The drop itself is CSS on the cube's
- * wrapper; the cube's own floor shadow is held off (`grounded`) until it lands.
+ * Weby's face is Hoot, the owl, drawn in the hero wall's LEDs straight on a black
+ * section (components/cube, copied from silicon-ui-package's lab). He follows the
+ * conversation: thinking while Weby types, a message when it speaks, idle in between.
  */
 
 const OPEN_EVENT = "weby:open";
@@ -108,15 +94,13 @@ export function WebyButton({ className, children }: { className?: string; childr
   );
 }
 
-type Stage = "waiting" | "dropping" | "talking";
+type Stage = "waiting" | "lighting" | "talking";
 
 export function Weby() {
   const [open, setOpen] = useState(false);
-  const [look, setLook] = useState<Look>("wall");
   const [stage, setStage] = useState<Stage>("waiting");
   const [messages, setMessages] = useState<Message[]>([]);
   const [typing, setTyping] = useState(false);
-  const [landed, setLanded] = useState(false);
   const [spoke, setSpoke] = useState(0);
   const [draft, setDraft] = useState("");
   const section = useRef<HTMLElement>(null);
@@ -128,7 +112,6 @@ export function Weby() {
   // Open on the hero's button, or straight away for a /#weby link.
   useEffect(() => {
     const show = () => {
-      if (new URLSearchParams(window.location.search).get("weby") === "cube") setLook("cube");
       setOpen(true);
       // Already open: just bring it back into view.
       section.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -138,8 +121,8 @@ export function Weby() {
     return () => window.removeEventListener(OPEN_EVENT, show);
   }, []);
 
-  // Once mounted, scroll to it; start the drop when most of it is on screen, so
-  // the fall happens where the visitor can see it rather than during the scroll.
+  // Once mounted, scroll to it; light Weby up when most of it is on screen, so
+  // it happens where the visitor can see it rather than during the scroll.
   useEffect(() => {
     if (!open || !section.current) return;
     const el = section.current;
@@ -147,7 +130,7 @@ export function Weby() {
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setStage((s) => (s === "waiting" ? "dropping" : s));
+          setStage((s) => (s === "waiting" ? "lighting" : s));
           io.disconnect();
         }
       },
@@ -157,10 +140,9 @@ export function Weby() {
     return () => io.disconnect();
   }, [open]);
 
-  // The drop takes ~1s; then Weby types and says hello.
+  // Lighting up takes ~1s; then Weby types and says hello.
   useEffect(() => {
-    if (stage !== "dropping") return;
-    const t0 = setTimeout(() => setLanded(true), 550);   // the first touchdown in weby-drop
+    if (stage !== "lighting") return;
     const t1 = setTimeout(() => setTyping(true), 1000);
     const t2 = setTimeout(() => {
       setTyping(false);
@@ -169,7 +151,6 @@ export function Weby() {
       setStage("talking");
     }, 2100);
     return () => {
-      clearTimeout(t0);
       clearTimeout(t1);
       clearTimeout(t2);
     };
@@ -224,18 +205,11 @@ export function Weby() {
   if (!open) return null;
 
   return (
-    <section ref={section} id="weby" className="weby" data-stage={stage} data-look={look} aria-label="Ask Weby">
+    <section ref={section} id="weby" className="weby" data-stage={stage} aria-label="Ask Weby">
       <div className="weby-stage">
-        {look === "wall" && (
-          <div className="weby-hoot">
-            <LedWall draw={FACE.draw} state={screen} label="Weby" className="weby-wall" />
-          </div>
-        )}
-        {look === "cube" && (
-          <div className="weby-device">
-            <Cube3D draw={FACE.draw} state={screen} label="Weby" width={240} grounded={landed} />
-          </div>
-        )}
+        <div className="weby-hoot">
+          <LedWall draw={hoot} state={screen} label="Weby" className="weby-wall" />
+        </div>
 
         <div className="weby-chat">
         <div

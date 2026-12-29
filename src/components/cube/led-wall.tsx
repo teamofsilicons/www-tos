@@ -1,24 +1,26 @@
 "use client";
 
 /*
- * A character on the page itself, the way the hero wall shows its agents: the cube's LED panel (ledRenderer) drawn
- * straight onto a dark section, with no cube, box or glass around it. Unlit LEDs stay faintly visible, so the grid
+ * A character on the page itself, the way the hero wall shows its agents: the LED panel (ledRenderer) drawn
+ * straight onto a dark section, with no box or glass around it. Unlit LEDs stay faintly visible, so the grid
  * reads as a wall of dots with the character lit up in it.
  *
- * Runs at 30 fps while on screen and pauses when it scrolls away, like LedScreen. Decorative; the label is for the
- * character's state.
+ * Runs at 30 fps while on screen and pauses when it scrolls away. Decorative; the label is for the character's
+ * state.
  */
 
 import { useEffect, useRef } from "react";
 
 import type { Draw, State } from "./characters";
-import { DEFAULT_EFFECTS, ledRenderer, type ScreenSettings } from "./led-screen";
+import { type Effects, ledRenderer, type ScreenSettings } from "./led-screen";
 
 const FPS = 30;
 
-/** On the wall: no glass, grain or desk light, which belong to a filmed cube; keep the glow, hot centres, spill and
+/** On the wall: no camera grain or refresh band, which belong to a filmed panel; keep the glow, hot centres, spill and
  *  the faint unlit LEDs that make it a wall of dots. */
-const EFFECTS = { ...DEFAULT_EFFECTS, glass: false, grain: false, room: false };
+const EFFECTS: Effects = {
+  glow: true, hot: true, spill: true, unlit: true, variance: true, fade: true, refresh: false, grain: false,
+};
 
 export function LedWall({ draw, state, label, className }: { draw: Draw; state: State; label: string; className?: string }) {
   const out = useRef<HTMLCanvasElement>(null);

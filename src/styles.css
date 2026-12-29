@@ -655,45 +655,39 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
 
 /* ─── Weby ──────────────────────────────────────────────────────────────
    "hero-b": the section weby.tsx mounts between the hero and the cards when the
-   hero's "Learn more from Weby" is pressed. One screen tall on the page's own
-   paper, a centred column of the cube, its bubbles and an input; no chat window
-   around them. Motion uses the foundation's easing and stops for reduced motion. */
+   hero's "Learn more from Weby" is pressed. A black section like the hero, one
+   screen tall, with Hoot drawn in LEDs straight on it (led-wall.tsx) beside his
+   bubbles and an input; no chat window around them. Hoot lights up as the section
+   comes into view. Motion uses the foundation's easing and stops for reduced motion. */
 
-/* The stage hangs from the top rather than centring vertically, so the cube
-   stays where it landed while the conversation grows beside it. */
+/* The chat is anchored low, its input a fixed distance above the section's foot,
+   so it stays put while the thread grows upward and older messages scroll. */
 .weby {
   display: flex;
   min-height: 100vh;
   min-height: 100svh;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: center;
   padding:
-    calc(56px + 18vh) var(--page-gutter) var(--space-stage);
+    calc(56px + var(--space-stage)) var(--page-gutter) clamp(var(--space-stage), 20vh, 200px);
   overflow: hidden;
-  background: var(--background);
+  background: #000;
   scroll-margin-top: 0;
 }
 
-/* The chat on the left and the cube on the right, the pair centred on the page.
-   Both hang from the top of the row, so the conversation grows downward beside
-   a cube that stays put. On narrow screens the cube sits above the chat. */
+/* Hoot and the chat side by side, centred on the page as one group.
+   Bottom-aligned, so Hoot's box ends where the input does; .weby-wall then sinks
+   by the dark rows under his feet. */
 .weby-stage {
   display: grid;
   width: 100%;
-  max-width: 760px;
-  grid-template-areas: "device" "chat";
-  justify-items: center;
-  align-items: start;
-  gap: var(--space-block);
-}
-@media (min-width: 768px) {
-  .weby-stage {
-    grid-template-areas: "chat device";
-    grid-template-columns: minmax(0, 460px) auto;
-    justify-content: center;
-    justify-items: stretch;
-    column-gap: var(--space-stage);
-  }
+  max-width: var(--page-max);
+  grid-template-areas: "hoot chat";
+  grid-template-columns: auto minmax(0, 440px);
+  justify-content: center;
+  justify-items: stretch;
+  align-items: end;
+  gap: var(--space-block) var(--space-stage);
 }
 
 .weby-chat {
@@ -704,37 +698,10 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
   gap: var(--space-inset);
 }
 
-/* The cube (the live 3D one, components/cube). Hidden until the drop starts, so
-   nothing shows while the page scrolls down to it; then the whole canvas falls
-   from above the screen. The cube draws its own floor shadow and keeps it off
-   until it lands (weby.tsx). Its canvas has room above the cube, so it is
-   pulled up to line the cube's top up with the first bubble. */
-.weby-device {
-  grid-area: device;
-  width: 240px;
-  max-width: 100%;
-  margin-top: calc(var(--space-page) * -1);
-  opacity: 0;
-}
-
-.weby:not([data-stage="waiting"]) .weby-device {
-  animation: weby-drop 1000ms linear both;
-}
-
-/* Falls from above the screen, lands at 55%, and settles with two small bounces. */
-@keyframes weby-drop {
-  0% { opacity: 1; transform: translateY(-110vh) rotate(-6deg); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
-  55% { transform: translateY(0) rotate(0); animation-timing-function: cubic-bezier(0, .55, .45, 1); }
-  70% { transform: translateY(-22px); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
-  82% { transform: translateY(0); animation-timing-function: cubic-bezier(0, .55, .45, 1); }
-  91% { transform: translateY(-6px); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-
 /* Compact, phone-sized bubbles like a messages app: tight padding, short line
    height, 12px between bubbles, a 40px input. */
-/* The conversation: Weby's bubbles on the left in the muted fill, the
-   visitor's on the right in ink. Just bubbles, on the page.
+/* The conversation: Weby's bubbles on the left in a faint white, the
+   visitor's on the right in solid white. Just bubbles, on the page.
    It is a frame of fixed maximum height that scrolls: weby.tsx keeps it on the
    newest message, and once older ones are out of view above, the top edge fades
    and blurs them out (data-scrolled), so you can scroll up for them. */
@@ -785,15 +752,15 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
 .weby-bubble-weby {
   align-self: flex-start;
   border-bottom-left-radius: 5px;
-  background: var(--surface-muted);
-  color: var(--foreground);
+  background: rgb(255 255 255 / 0.1);
+  color: var(--on-media);
 }
 
 .weby-bubble-you {
   align-self: flex-end;
   border-bottom-right-radius: 5px;
-  background: var(--primary);
-  color: var(--primary-foreground);
+  background: var(--on-media);
+  color: #111111;
 }
 
 @keyframes weby-pop {
@@ -817,11 +784,10 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
   height: var(--weby-input-h, 40px);
   max-height: 120px;
   padding: 9px 44px 9px var(--space-inset);
-  border: 1px solid var(--border);
+  border: 1px solid rgb(255 255 255 / 0.16);
   border-radius: 20px;
-  background: var(--surface);
-  box-shadow: var(--shadow-raised);
-  color: var(--foreground);
+  background: rgb(255 255 255 / 0.06);
+  color: var(--on-media);
   font: inherit;
   font-size: var(--text-sm);
   line-height: 20px;
@@ -832,8 +798,8 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
   transition: border-color var(--duration-standard) var(--ease-standard);
 }
 .weby-input::-webkit-scrollbar { display: none; }
-.weby-input::placeholder { color: var(--text-muted); }
-.weby-input:focus { border-color: var(--border-strong); }
+.weby-input::placeholder { color: rgb(255 255 255 / 0.5); }
+.weby-input:focus { border-color: rgb(255 255 255 / 0.32); }
 
 /* iOS Safari zooms the page into any text field whose text is under 16px when
    it is tapped. So on iOS the input is laid out 8/7 larger with 16px text and
@@ -867,39 +833,12 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
   place-items: center;
   border: 0;
   border-radius: 50%;
-  background: var(--primary);
-  color: var(--primary-foreground);
+  background: var(--on-media);
+  color: #111111;
   cursor: pointer;
   transition: opacity var(--duration-standard) var(--ease-standard);
 }
 .weby-send:disabled { cursor: default; opacity: 0.25; }
-
-/* The "wall" look (the default): a black section like the hero, with Hoot drawn
-   in LEDs straight on it (led-wall.tsx), no cube around him. The chat is centred
-   on the page and Hoot stands to its left, by his own messages, his feet on the
-   input's baseline.
-   Hoot lights up as the section comes into view instead of falling. */
-/* The chat is anchored low, its input a fixed distance above the section's foot,
-   so it stays put while the thread grows upward and older messages scroll. */
-.weby[data-look="wall"] {
-  align-items: flex-end;
-  padding-top: calc(56px + var(--space-stage));
-  padding-bottom: clamp(var(--space-stage), 20vh, 200px);
-  background: #000;
-}
-
-/* Hoot and the chat side by side, centred on the page as one group.
-   Bottom-aligned, so Hoot's box ends where the input does; .weby-wall then sinks
-   by the dark rows under his feet. */
-.weby[data-look="wall"] .weby-stage {
-  max-width: var(--page-max);
-  grid-template-areas: "hoot chat";
-  grid-template-columns: auto minmax(0, 440px);
-  justify-content: center;
-  justify-items: stretch;
-  align-items: end;
-  column-gap: var(--space-stage);
-}
 
 /* The owl fills only the middle of his canvas, from 30% to 70% across (the LED
    area is its middle 80%, and he is columns 8 to 24 of 32); the rest is his
@@ -930,31 +869,13 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
 }
 .weby:not([data-stage="waiting"]) .weby-wall { opacity: 1; }
 
-.weby[data-look="wall"] .weby-bubble-weby {
-  background: rgb(255 255 255 / 0.1);
-  color: var(--on-media);
-}
-.weby[data-look="wall"] .weby-bubble-you {
-  background: var(--on-media);
-  color: #111111;
-}
-.weby[data-look="wall"] .weby-input {
-  border-color: rgb(255 255 255 / 0.16);
-  background: rgb(255 255 255 / 0.06);
-  box-shadow: none;
-  color: var(--on-media);
-}
-.weby[data-look="wall"] .weby-input::placeholder { color: rgb(255 255 255 / 0.5); }
-.weby[data-look="wall"] .weby-input:focus { border-color: rgb(255 255 255 / 0.32); }
-.weby[data-look="wall"] .weby-send { background: var(--on-media); color: #111111; }
-
 /* Phones: the thread takes the full width, and Hoot stands at the bottom left on
    the input's baseline. */
 @media (max-width: 767px) {
-  .weby[data-look="wall"] { padding-inline: var(--space-group); }
+  .weby { padding-inline: var(--space-group); }
   /* The thread spans the full width; Hoot stands at the bottom left, under his
      own messages like a sender's avatar, with the input to his right. */
-  .weby[data-look="wall"] .weby-stage {
+  .weby-stage {
     grid-template-areas: "thread thread" "hoot ask";
     grid-template-columns: 48px minmax(0, 1fr);
     column-gap: var(--space-related);
@@ -962,9 +883,9 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
        rises about 35px above the input, to clear the last bubble. */
     row-gap: calc(var(--space-page) + var(--space-inset));
   }
-  .weby[data-look="wall"] .weby-chat { display: contents; }
-  .weby[data-look="wall"] .weby-thread { grid-area: thread; }
-  .weby[data-look="wall"] .weby-ask { grid-area: ask; }
+  .weby-chat { display: contents; }
+  .weby-thread { grid-area: thread; }
+  .weby-ask { grid-area: ask; }
   /* The owl is only the middle of his canvas (the rest is his glow fading out),
      so his column is about the owl's width and the canvas spills past it: left,
      so the owl itself starts on the page's 12px edge (.weby clips the spill),
@@ -980,13 +901,9 @@ a.site-nav-mobile-item { border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .weby:not([data-stage="waiting"]) .weby-device {
-    animation: weby-fade var(--duration-considered) linear both;
-  }
   .weby-wall { transition: none; }
   .weby-bubble, .weby-ask { animation: none; }
 }
-@keyframes weby-fade { to { opacity: 1; } }
 
 /* ─── Pillars ───────────────────────────────────────────────────────────
    Three cards under the hero: runtime, model routing, tools. Every colour,

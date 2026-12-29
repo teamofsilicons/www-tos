@@ -11,7 +11,7 @@ The website at <https://www.teamofsilicons.com>: the home page, a "not found" pa
 | `src/app/` | the pages, the layout around them, and the API addresses |
 | `src/components/` | the parts of the page: nav, hero, Weby's chat, the three cards |
 | `src/lib/weby-desk.ts` | the server code that carries questions to Weby |
-| `public/` | files served as they are: images, the 3D cube, `robots.txt`, sitemaps, `llms.txt` |
+| `public/` | files served as they are: images, `robots.txt`, sitemaps, `llms.txt` |
 | `weby/` | Weby itself, which runs on another machine ([README](weby/README.md)) |
 
 The design rules are in [AGENTS.md](AGENTS.md).
