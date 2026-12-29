@@ -2,8 +2,8 @@
 
 Marketing site for Team of Silicons, built with Next.js (App Router) + React + Tailwind CSS v4.
 
-The site was cleared back to the nav and is being rebuilt on the Silicon UI foundation.
-Only the home page and a 404 exist right now.
+It stands on the Silicon UI foundation. There are two pages: the home page (nav, hero, Weby's
+chat, three cards) and a 404.
 
 - `src/app/` is the App Router: `layout.tsx` (html shell, fonts, metadata, the nav),
   `page.tsx` (home), `not-found.tsx` (404). A new page is a folder with a `page.tsx`.
@@ -12,8 +12,10 @@ Only the home page and a 404 exist right now.
   set in the layout, so `alternates.canonical` and OG urls can be relative.
 - `npm run build` is `next build`. The home page and the 404 are static; the two API routes,
   `/api/weby` and `/api/notes`, run on request. `npm run dev` serves on :3000.
-- Deployed on Vercel, which detects Next.js on its own. `next.config.ts` only sets the
-  no-store header for `public/sw.js`, a one-time cleanup worker.
+- Deployed on Vercel, which detects Next.js on its own. Every push to `main` goes live.
+  `next.config.ts` forwards the misspelled domains and sets the security headers.
+- `public/llms.txt` tells AI assistants what the products are. A product in the menu belongs there
+  too; `npm test` checks that.
 - `next lint` was removed in Next 16 and no ESLint is configured, so there is no lint script.
 - When you change code in a folder, update its README and its Last updated date.
 
@@ -30,9 +32,11 @@ history has the Solid versions of the nav, hero and the products and writings pa
   It is **compact by default**; `data-density="comfortable"` on an element steps it up.
 - Silicon UI is a React + shadcn library, so its actual components are now installable:
   `npx shadcn@latest add @silicon-ui/<id>`. Prefer them over hand-rolled UI.
-- Type is Allo, loaded by `next/font/local` in the layout and exposed as `--font-allo`,
-  which is exactly what the foundation reads (`var(--font-allo, "Allo")`). Only the variable
-  face is loaded; `allo-font` also ships nine static obliques (~727 kB) nothing here uses.
+- Type is Allo, loaded by `next/font/local` in the layout and joined into `--font-allo` in
+  `src/styles.css`, which is exactly what the foundation reads (`var(--font-allo, "Allo")`).
+  Visitors get `src/fonts/AlloLatin.woff2` (112 kB): Latin letters, weights 400 to 700, ROND 20.
+  The full face (947 kB) is fetched only for other letters. `scripts/cut-font.py` makes the
+  small one; run it again when you need another weight or roundness, or update `allo-font`.
 - `src/styles.css` maps **only colour roles** into Tailwind's theme, because Tailwind's colour
   namespace (`--color-*`) is the one the foundation does not use. The foundation's `--text-*`,
   `--radius-*`, `--shadow-*`, `--ease-*` and `--font-*` tokens collide with Tailwind's own

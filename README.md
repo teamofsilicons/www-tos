@@ -1,6 +1,6 @@
 # www-tos
 
-Last updated: 2026-12-26
+Last updated: 2026-12-29
 
 ## What this is
 
@@ -10,8 +10,9 @@ The website at <https://www.teamofsilicons.com>: the home page, a "not found" pa
 |---|---|
 | `src/app/` | the pages, the layout around them, and the API addresses |
 | `src/components/` | the parts of the page: nav, hero, Weby's chat, the three cards |
+| `src/fonts/` | the small cut of the Allo font that every visitor loads, made by `scripts/cut-font.py`, and its licence |
 | `src/lib/weby-desk.ts` | the server code that carries questions to Weby |
-| `public/` | files served as they are: images, the 3D cube, `robots.txt`, sitemaps, `llms.txt` |
+| `public/` | files served as they are: images, `robots.txt`, sitemaps, `llms.txt` |
 | `weby/` | Weby itself, which runs on another machine ([README](weby/README.md)) |
 
 The design rules are in [AGENTS.md](AGENTS.md).
@@ -80,4 +81,3 @@ There is no database.
 - A merge does not update Weby. Its folder is not part of the site's build, and its machine is updated by hand.
 - The Scootch inspector is switched off, also under `npm run dev`: see `ENABLED` in `src/components/dev-inspector.tsx`.
 - `npm run dev` changes `next-env.d.ts`. Leave that out of your commit.
-- `public/` holds older versions of the hero picture. `src/components/hero.tsx` names the three in use.

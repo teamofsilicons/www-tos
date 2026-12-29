@@ -35,9 +35,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        // A one-time cleanup worker; it must never be served from cache.
-        source: "/sw.js",
-        headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          // No other site may show this one in a frame. The second is for old browsers.
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "X-Frame-Options", value: "DENY" },
+        ],
       },
     ];
   },

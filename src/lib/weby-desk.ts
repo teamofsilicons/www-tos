@@ -12,7 +12,7 @@
  * token for DM -> DM access token, cached until shortly before it expires.
  */
 
-import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 
 const ACCOUNTS = process.env.WEBY_ACCOUNTS_URL ?? "https://accounts.teamofsilicons.com";
 const DM = process.env.WEBY_DM_URL ?? "https://api.dm.teamofsilicons.com/api/v1";
@@ -186,5 +186,3 @@ export async function answers(visitor: string, ticket: string): Promise<string[]
   }
   return out.reverse();
 }
-
-export const newKey = () => randomUUID();
